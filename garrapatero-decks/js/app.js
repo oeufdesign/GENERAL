@@ -5,7 +5,7 @@
   "use strict";
   var KEY = "garrapatero-decks-v1", KEY_DB = "garrapatero-mazos-v1";
   var STATUS = { need: "Por conseguir", have: "Conseguida", done: "En el mazo" };
-  var RESERVED = { inicio: 1, pendientes: 1, espontaneo: 1, compartidas: 1, respaldo: 1 };
+  var RESERVED = { inicio: 1, pendientes: 1, espontaneo: 1, compartidas: 1, respaldo: 1, historial: 1 };
   var SPR = window.GP_SPR || {};
   var SEED = { decks: window.GP_DECKS || [], extra: window.GP_EXTRA || [], imgs: {} };
   var app = document.getElementById("app");
@@ -71,15 +71,24 @@
   var CFG = window.GP_FIREBASE || {};
   var ADMIN = String(CFG.adminEmail || "").trim().toLowerCase();
   var hasFb = !!(window.firebase && CFG.config && CFG.config.apiKey && CFG.config.apiKey.indexOf("PEGA") < 0);
-  var stateRef = null, decksRef = null, user = null, saveT = null, saveDT = null;
+  var EDITORS = [ADMIN].concat((CFG.editors || []).map(function (x) { return String(x).trim().toLowerCase(); }));
+  var stateRef = null, decksRef = null, histCol = null, user = null, saveT = null, saveDT = null;
   var decksStatus = hasFb ? "loading" : "local"; // loading | ok | missing | local
-  var isAdmin = !hasFb;
+  // isAdmin = puede editar (dueño o editor). isOwner = el dueño: además borra mazos y restaura el historial.
+  var isAdmin = !hasFb, isOwner = !hasFb;
+  // Historial: antes de sobrescribir, guarda la versión anterior (como mucho una copia cada 10 min por documento)
+  var lastRemote = {}, lastHist = {}, HIST_EVERY = 10 * 60 * 1000;
 
   function cache() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function cacheDB() { try { localStorage.setItem(KEY_DB, JSON.stringify(DB)); } catch (e) {} }
-  function push(ref, obj, t) {
+  function push(ref, obj) {
     setSync("Guardando…");
-    return ref.set({ data: JSON.stringify(obj), updated: firebase.firestore.FieldValue.serverTimestamp() })
+    var name = ref.id, now = Date.now(), who = user && user.email || "";
+    if (lastRemote[name] && (!lastHist[name] || now - lastHist[name] > HIST_EVERY)) {
+      lastHist[name] = now;
+      histCol.add({ doc: name, data: lastRemote[name], by: who, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+    }
+    return ref.set({ data: JSON.stringify(obj), by: who, updated: firebase.firestore.FieldValue.serverTimestamp() })
       .then(function () { setSync("Guardado en la nube"); }, function (err) { setSync("No se pudo guardar: " + (err && err.code || "error"), true); });
   }
   function save() {
@@ -103,28 +112,31 @@
     var el = document.getElementById("auth"); if (!el) return;
     if (!hasFb) { el.innerHTML = '<span class="sync">Modo local</span>'; return; }
     if (!user) { el.innerHTML = '<button class="btn" type="button" id="login">Entrar con Google</button>'; return; }
-    el.innerHTML = '<span class="who">' + (isAdmin ? "Admin · " : "Solo lectura · ") + esc(user.email) + "</span>" + (isAdmin ? '<span class="sync" id="sync">Sincronizado</span>' : "") + '<button class="btn" type="button" id="logout">Salir</button>';
+    el.innerHTML = '<span class="who">' + (isOwner ? "Admin · " : isAdmin ? "Editor · " : "Solo lectura · ") + esc(user.email) + "</span>" + (isAdmin ? '<span class="sync" id="sync">Sincronizado</span>' : "") + '<button class="btn" type="button" id="logout">Salir</button>';
   }
   function initFirebase() {
     firebase.initializeApp(CFG.config);
     var fs = firebase.firestore();
     stateRef = fs.collection("garrapatero").doc("estado");
     decksRef = fs.collection("garrapatero").doc("mazos");
+    histCol = fs.collection("garrapatero_historial");
     var onErr = function () { flash("No se pudo leer la base de datos. Mostrando la última copia guardada en este navegador."); };
     stateRef.onSnapshot(function (snap) {
       if (snap.metadata.hasPendingWrites) return;
-      if (snap.exists) { try { state = Object.assign(blank(), JSON.parse(snap.data().data || "{}")); cache(); } catch (e) {} }
+      if (snap.exists) { lastRemote.estado = snap.data().data; try { state = Object.assign(blank(), JSON.parse(snap.data().data || "{}")); cache(); } catch (e) {} }
       render(true);
     }, onErr);
     decksRef.onSnapshot(function (snap) {
       if (snap.metadata.hasPendingWrites) return;
-      if (snap.exists) { try { setDB(JSON.parse(snap.data().data)); cacheDB(); decksStatus = "ok"; } catch (e) {} }
+      if (snap.exists) { lastRemote.mazos = snap.data().data; try { setDB(JSON.parse(snap.data().data)); cacheDB(); decksStatus = "ok"; } catch (e) {} }
       else { decksStatus = "missing"; setDB(clone(SEED)); maybeSeed(); }
       render(true);
     }, onErr);
     firebase.auth().onAuthStateChanged(function (u) {
       user = u;
-      isAdmin = !!(u && u.email && u.email.toLowerCase() === ADMIN);
+      var em = u && u.email ? u.email.toLowerCase() : "";
+      isOwner = !!em && em === ADMIN;
+      isAdmin = !!em && EDITORS.indexOf(em) >= 0;
       authBar(); maybeSeed(); render(true);
     });
     document.getElementById("auth").addEventListener("click", function (e) {
@@ -428,7 +440,7 @@
       fld("Cómo se juega (una idea por línea)", '<textarea name="how" rows="3">' + esc(d.how.join("\n")) + "</textarea>") +
       '<label class="chk"><input type="checkbox" name="wish"' + (d.wish ? " checked" : "") + "> Mazo por comprar (todavía no lo tengo)</label>" +
       (isNew ? fld("Lista del mazo (opcional)", '<textarea name="list" rows="6" placeholder="Pega la lista: 1 Sol Ring, 1 Command Tower…"></textarea>') :
-        '<div class="row" style="margin-top:14px"><button class="btn" type="button" data-act="deck-left" data-deck="' + esc(d.id) + '">← Mover</button><button class="btn" type="button" data-act="deck-right" data-deck="' + esc(d.id) + '">Mover →</button><button class="btn danger" type="button" data-act="deck-del" data-deck="' + esc(d.id) + '">Eliminar mazo</button></div>');
+        '<div class="row" style="margin-top:14px"><button class="btn" type="button" data-act="deck-left" data-deck="' + esc(d.id) + '">← Mover</button><button class="btn" type="button" data-act="deck-right" data-deck="' + esc(d.id) + '">Mover →</button>' + (isOwner ? '<button class="btn danger" type="button" data-act="deck-del" data-deck="' + esc(d.id) + '">Eliminar mazo</button>' : "") + "</div>");
     var f = openDlg(isNew ? "Nuevo mazo" : "Editar mazo", body, function (f, err) {
       var title = f.elements.title.value.trim();
       if (!title) return "Ponle nombre al mazo.";
@@ -504,7 +516,7 @@
         if (j < 0 || j >= DECKS.length) return;
         DECKS[i] = DECKS[j]; DECKS[j] = d; saveDecks(); render(true); break;
       case "deck-del":
-        if (!armed(b)) return;
+        if (!isOwner || !armed(b)) return;
         DECKS.splice(DECKS.indexOf(d), 1);
         ["status", "notes", "tokens"].forEach(function (k) { delete state[k][d.id]; });
         dlg.close(); save(); saveDecks(); location.hash = "inicio"; render(); break;
@@ -724,12 +736,60 @@
     return head + (EXTRA.length ? '<section><div class="tgrid">' + cards + "</div></section>" : "");
   }
 
+  /* ---------- Historial (solo el dueño) ---------- */
+  var histCache = null, histLoading = false, histUser = "", histDoc = "", histMsg = "";
+  function fmtDate(ts) { try { var d = ts.toDate(); return d.toLocaleDateString("es-CO", { day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }); } catch (e) { return "—"; } }
+  function loadHist() {
+    if (!histCol || histLoading) return;
+    histLoading = true;
+    histCol.orderBy("at", "desc").limit(200).get().then(function (q) {
+      histLoading = false;
+      histCache = q.docs.map(function (x) { var v = x.data(); return { id: x.id, doc: v.doc, by: v.by, at: v.at, size: (v.data || "").length }; });
+      if (current === "historial") render(true);
+    }, function (err) { histLoading = false; histCache = []; flash("No se pudo leer el historial: " + (err && err.code || "error")); });
+  }
+  function viewHistory() {
+    if (!hasFb) return '<section class="intro"><span class="tape">Historial</span><h1>Historial</h1><p class="lede">El historial funciona cuando la página está conectada a Firebase.</p></section>';
+    if (!histCache) loadHist();
+    var all = histCache || [];
+    var users = []; all.forEach(function (h) { if (h.by && users.indexOf(h.by) < 0) users.push(h.by); });
+    var list = all.filter(function (h) { return (!histUser || h.by === histUser) && (!histDoc || h.doc === histDoc); });
+    var lastDay = "", rows = "";
+    list.forEach(function (h) {
+      var day = ""; try { day = h.at.toDate().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+      if (day !== lastDay) { rows += '<tr class="h-day"><td colspan="5">' + esc(day) + "</td></tr>"; lastDay = day; }
+      var hora = ""; try { hora = h.at.toDate().toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }); } catch (e) {}
+      rows += "<tr><td>" + hora + "</td><td>" + esc(h.by || "—") + "</td><td>" + (h.doc === "mazos" ? "Mazos y listas" : "Progreso (estados, notas)") + "</td><td>" + Math.round(h.size / 1024) + ' KB</td><td><button type="button" class="ed danger" data-hist="' + esc(h.id) + '">Restaurar esta</button></td></tr>';
+    });
+    var filters = '<div class="row h-filters"><label class="fld"><span class="lbl">Usuario</span><select id="h-user"><option value="">Todos</option>' + users.map(function (u) { return "<option" + (u === histUser ? " selected" : "") + ">" + esc(u) + "</option>"; }).join("") + '</select></label>' +
+      '<label class="fld"><span class="lbl">Qué</span><select id="h-doc"><option value="">Todo</option><option value="mazos"' + (histDoc === "mazos" ? " selected" : "") + '>Mazos y listas</option><option value="estado"' + (histDoc === "estado" ? " selected" : "") + ">Progreso</option></select></label></div>";
+    return '<section class="intro"><span class="tape">Historial</span><h1>Versiones anteriores</h1><p class="lede">Cada fila es una copia de cómo estaba todo <b>justo antes</b> de que ese usuario hiciera cambios, a esa hora (como mucho una copia cada 10 minutos por persona y sesión). Si alguien daña algo, filtra por su usuario y restaura la fila de antes de su cambio. Restaurar también guarda una copia de lo actual, así que se puede deshacer.</p><p class="msg" id="cloud-msg" aria-live="polite">' + esc(histMsg) + '</p><div class="row"><button class="btn" type="button" id="hist-reload">Actualizar lista</button></div></section>' +
+      "<section>" + filters + '<div class="tbl-wrap"><table class="h-tbl"><thead><tr><th>Hora</th><th>Antes del cambio de</th><th>Qué</th><th>Tamaño</th><th></th></tr></thead><tbody>' +
+      (histCache === null ? '<tr><td colspan="5" class="empty">Cargando…</td></tr>' : rows || (all.length ? '<tr><td colspan="5" class="empty">Nada con esos filtros.</td></tr>' : "") || '<tr><td colspan="5" class="empty">Todavía no hay copias. Aparecen cuando alguien hace cambios.</td></tr>') + "</tbody></table></div></section>";
+  }
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "h-user") { histUser = e.target.value; render(true); }
+    if (e.target.id === "h-doc") { histDoc = e.target.value; render(true); }
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-hist], #hist-reload"); if (!b || !isOwner) return;
+    if (b.id === "hist-reload") { histCache = null; render(true); return; }
+    if (!armed(b)) return;
+    b.disabled = true;
+    histCol.doc(b.dataset.hist).get().then(function (x) {
+      var v = x.data(); if (!v || !v.data) throw 0;
+      var obj = JSON.parse(v.data);
+      if (v.doc === "mazos") { lastHist.mazos = 0; setDB(obj); cacheDB(); return push(decksRef, DB); }
+      lastHist.estado = 0; state = Object.assign(blank(), obj); cache(); return push(stateRef, state);
+    }).then(function () { histCache = null; histMsg = "Versión restaurada. Si no era la que querías, la versión que acabas de reemplazar quedó como la primera de la lista."; render(true); }, function () { flash("No se pudo restaurar esa versión."); b.disabled = false; });
+  });
+
   /* ---------- Router ---------- */
   var current = "inicio", armedReset = false;
   function views() {
     var dv = DECKS.map(function (d) { return { id: d.id, label: d.title }; });
     return isAdmin
-      ? [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Pendientes" }, { id: "espontaneo", label: "Espontáneo" }, { id: "compartidas", label: "Compartidas" }, { id: "respaldo", label: "Respaldo" }])
+      ? [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Pendientes" }, { id: "espontaneo", label: "Espontáneo" }, { id: "compartidas", label: "Compartidas" }, { id: "respaldo", label: "Respaldo" }], isOwner && hasFb ? [{ id: "historial", label: "Historial" }] : [])
       : [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Lo que falta" }]);
   }
   function render(keepScroll) {
@@ -740,7 +800,7 @@
     nav.innerHTML = VIEWS.map(function (v) { return '<a href="#' + v.id + '"' + (v.id === h ? ' aria-current="page"' : "") + ">" + esc(v.label) + "</a>"; }).join("");
     var d = deckById(h), y = window.scrollY;
     if (!isAdmin) app.innerHTML = d ? guestDeck(d) : h === "pendientes" ? guestPending() : guestHome();
-    else app.innerHTML = d ? viewDeck(d) : h === "pendientes" ? viewPending() : h === "espontaneo" ? viewExtra() : h === "compartidas" ? viewShared() : h === "respaldo" ? viewBackup() : viewHome();
+    else app.innerHTML = d ? viewDeck(d) : h === "pendientes" ? viewPending() : h === "espontaneo" ? viewExtra() : h === "compartidas" ? viewShared() : h === "respaldo" ? viewBackup() : h === "historial" ? viewHistory() : viewHome();
     document.title = (d ? d.title + " · " : h !== "inicio" ? VIEWS.filter(function (v) { return v.id === h; })[0].label + " · " : "") + "Garrapatero Decks";
     if (keepScroll && !changed) window.scrollTo(0, y); else if (changed) window.scrollTo(0, 0);
     if (pendingMsg) { var n = document.getElementById("cloud-msg"); if (n) { n.textContent = pendingMsg; pendingMsg = ""; } }

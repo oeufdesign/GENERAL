@@ -1,15 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Todos pueden leer el estado de los mazos; solo tu correo puede escribir.
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    // Dueño: edita todo y ve/restaura el historial.
+    function isOwner() {
+      return signedIn() && request.auth.token.email == "oeufdesign@gmail.com";
+    }
+    // Editores: pueden cambiar mazos y progreso. Para agregar uno, súmalo a esta lista y a firebase-config.js.
+    function isEditor() {
+      return signedIn() && request.auth.token.email in ["oeufdesign@gmail.com", "stoodtahoma@gmail.com"];
+    }
+    function validBlob() {
+      return request.resource.data.data is string && request.resource.data.data.size() < 900000;
+    }
+
+    // Mazos (garrapatero/mazos) y progreso (garrapatero/estado): todos leen, editores escriben.
     match /garrapatero/{doc} {
       allow read: if true;
-      allow write: if request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email == "oeufdesign@gmail.com"
-        && request.resource.data.data is string
-        && request.resource.data.data.size() < 900000;
+      allow write: if isEditor() && validBlob();
     }
+
+    // Historial de versiones: los editores solo pueden agregar copias; nadie las edita ni las borra desde la página.
+    match /garrapatero_historial/{id} {
+      allow read: if isOwner();
+      allow create: if isEditor() && validBlob() && request.resource.data.doc in ["mazos", "estado"];
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
