@@ -55,3 +55,18 @@ dialog.dlg::backdrop{background:rgba(42,32,24,.45)}
 .pk-fixed b{display:block}
 .pk-fixed small{font-family:var(--mono);color:var(--muted)}
 .plist li.empty{display:block;grid-template-columns:none}
+
+/* Visor de carta grande */
+[data-zoom]{cursor:zoom-in}
+dialog.zoom{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100vh;margin:0;display:none;place-items:center;overflow:hidden}
+dialog.zoom[open]{display:grid}
+dialog.zoom::backdrop{background:rgba(23,20,15,.86)}
+.zoom figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:zoom-out}
+.zoom img{max-height:82vh;max-width:88vw;width:auto;height:auto;border-radius:4.5% / 3.3%;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.zoom figcaption{font-family:var(--mono);font-size:.8rem;color:#ece1c9;letter-spacing:.04em}
+.zoom figcaption a{color:#de9461;margin-left:10px}
+.z-x,.z-nav{position:fixed;background:rgba(236,226,203,.12);color:#ece1c9;border:1px solid rgba(236,226,203,.3);border-radius:50%;width:44px;height:44px;font-size:1.6rem;line-height:1;cursor:pointer}
+.z-x{top:16px;right:16px}
+.z-prev{left:16px;top:50%;transform:translateY(-50%)}
+.z-next{right:16px;top:50%;transform:translateY(-50%)}
+.z-x:hover,.z-nav:hover{background:rgba(236,226,203,.25)}

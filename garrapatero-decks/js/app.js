@@ -47,6 +47,12 @@
     DECKS.forEach(function (d) { BIG[d.cs] = 1; d.changes.forEach(function (g) { g.items.forEach(function (it) { BIG[it.is] = 1; }); }); });
   }
   function src(s) { return IMGS[s] || "img/n/" + s + ".jpg"; }
+  function zm(s, n) { return ' data-zoom="' + esc(s) + '" data-zn="' + esc(n) + '"'; }
+  function bigSrc(s, n) {
+    if (IMGS[s]) return IMGS[s].replace("/normal/", "/large/");
+    if (BIG[s] || LOCAL[s]) return "img/n/" + s + ".jpg";
+    return "https://api.scryfall.com/cards/named?format=image&version=large&exact=" + encodeURIComponent(n);
+  }
   function regImg(r) { if (r && r.img && (r.explicit || !LOCAL[r.s])) IMGS[r.s] = r.img; }
   function thumb(s, alt) {
     var p = SPR[s];
@@ -445,6 +451,37 @@
     mountPicker(f.querySelector(".pk"), "card", function (r) { pick = r; if (!f.elements.colors.value.trim()) f.elements.colors.value = wubrg(r.ci); });
   }
 
+  /* ---------- Visor de carta grande ---------- */
+  var zoomDlg = document.createElement("dialog"); zoomDlg.className = "zoom"; document.body.appendChild(zoomDlg);
+  var zoomList = [], zoomI = 0;
+  function showZoom(i) {
+    zoomI = (i + zoomList.length) % zoomList.length;
+    var el = zoomList[zoomI], s = el.dataset.zoom, n = el.dataset.zn;
+    zoomDlg.innerHTML = '<button type="button" class="z-x" aria-label="Cerrar">×</button>' +
+      (zoomList.length > 1 ? '<button type="button" class="z-nav z-prev" aria-label="Anterior">‹</button><button type="button" class="z-nav z-next" aria-label="Siguiente">›</button>' : "") +
+      '<figure><img src="' + bigSrc(s, n) + '" alt="' + esc(n) + '"><figcaption>' + esc(n) + ' <a href="https://scryfall.com/search?q=' + encodeURIComponent('!"' + n + '"') + '" target="_blank" rel="noopener">Ver en Scryfall ↗</a></figcaption></figure>';
+    var img = zoomDlg.querySelector("img");
+    img.onerror = function () { if (img.dataset.f) return; img.dataset.f = "1"; img.src = "https://api.scryfall.com/cards/named?format=image&version=large&exact=" + encodeURIComponent(n); };
+    if (!zoomDlg.open) zoomDlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("button, input, label, a, select, textarea, dialog")) return;
+    var el = e.target.closest("[data-zoom]"); if (!el) return;
+    zoomList = [].slice.call(app.querySelectorAll("[data-zoom]"));
+    showZoom(zoomList.indexOf(el));
+  });
+  zoomDlg.addEventListener("click", function (e) {
+    if (e.target.closest(".z-prev")) return showZoom(zoomI - 1);
+    if (e.target.closest(".z-next")) return showZoom(zoomI + 1);
+    if (e.target.closest("a")) return;
+    zoomDlg.close();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!zoomDlg.open) return;
+    if (e.key === "ArrowLeft") showZoom(zoomI - 1);
+    if (e.key === "ArrowRight") showZoom(zoomI + 1);
+  });
+
   /* ---------- Botones de edición ---------- */
   function act(a, attrs, label, cls) { return isAdmin ? '<button type="button" class="' + (cls || "ed") + '" data-act="' + a + '"' + attrs + ">" + label + "</button>" : ""; }
   function da(d, name) { return ' data-deck="' + esc(d.id) + '"' + (name != null ? ' data-card="' + esc(name) + '"' : ""); }
@@ -507,7 +544,7 @@
   function guestRows(d) {
     var its = guestNeed(d);
     if (!its.length) return '<li class="empty">No le falta nada.</li>';
-    return its.map(function (it) { return "<li>" + thumb(it.is, "") + '<div class="pname"><b>' + esc(it.in) + "</b><small>" + usd(it.usd) + "</small></div></li>"; }).join("");
+    return its.map(function (it) { return "<li" + zm(it.is, it.in) + ">" + thumb(it.is, "") + '<div class="pname"><b>' + esc(it.in) + "</b><small>" + usd(it.usd) + "</small></div></li>"; }).join("");
   }
   function guestCost(d) { return guestNeed(d).reduce(function (a, it) { return a + (it.usd > 0 ? it.usd : 0); }, 0); }
   function guestHome() {
@@ -524,8 +561,9 @@
     var its = guestNeed(d);
     return '<section class="deck-head"><div>' + (d.wish ? '<span class="wish">Mazo por comprar</span> ' : "") + '<span class="tape">' + esc(d.sub) + '</span><h1 style="margin-top:12px">' + esc(d.title) + '</h1><p class="lede" style="margin:8px 0 0">' + esc(d.commander) + pips(d.colors) + "</p>" +
       '<div class="stats"><span class="stat"><b class="num">' + its.length + '</b>por conseguir</span><span class="stat"><b>' + usd(guestCost(d)) + "</b> aprox.</span></div></div>" +
-      '<figure class="art"><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>' +
-      '<section><div class="sec-h"><h2>Lo que falta</h2><span class="meta">' + its.length + '</span></div><ul class="plist" style="margin-top:12px">' + guestRows(d) + "</ul></section>";
+      '<figure class="art"' + zm(d.cs, d.commander) + '><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>' +
+      '<section><div class="sec-h"><h2>Lo que falta</h2><span class="meta">' + its.length + '</span></div><ul class="plist" style="margin-top:12px">' + guestRows(d) + "</ul></section>" +
+      (function () { var fd = fullDeck(d); return '<section><div class="sec-h"><h2>Mazo completo</h2><span class="meta">' + fd.count + ' cartas</span></div><p class="grp-sub">Toca una carta para verla grande. <b>Falta</b> marca las que todavía no tengo.</p>' + fd.html + "</section>"; })();
   }
   function guestPending() {
     var total = 0;
@@ -565,7 +603,7 @@
     var rows = items(d).filter(function (it) { return stOf(d, it) !== "done"; }).map(function (it) {
       var o = stOf(d, it) === "need" ? inOtherDecks(d, it.in) : [];
       var flag = o.length ? '<span class="flag">Ya la tienes en ' + o.map(function (x) { return esc(x.title); }).join(" y ") + "</span>" : "";
-      return "<li>" + thumb(it.is, "") + '<div class="pname"><b>' + esc(it.in) + "</b><small>" + (it.out ? "por " + esc(it.out) : "espacio libre") + " · " + usd(it.usd) + "</small>" + flag + "</div>" + seg(d.id, it.in, stOf(d, it)) + "</li>";
+      return "<li" + zm(it.is, it.in) + ">" + thumb(it.is, "") + '<div class="pname"><b>' + esc(it.in) + "</b><small>" + (it.out ? "por " + esc(it.out) : "espacio libre") + " · " + usd(it.usd) + "</small>" + flag + "</div>" + seg(d.id, it.in, stOf(d, it)) + "</li>";
     });
     return rows.length ? rows.join("") : '<li class="empty">Todo lo planeado ya está en el mazo.</li>';
   }
@@ -582,7 +620,7 @@
       var btns = kind === "opt"
         ? act("opt-change", da(d, o.n), "Pasar a cambio") + act("opt-side", da(d, o.n), "A sideboard") + act("del-opt", da(d, o.n), "Quitar", "ed danger")
         : act("side-change", da(d, o.n), "Pasar a cambio") + act("side-opt", da(d, o.n), "A posibles") + act("del-side", da(d, o.n), "Quitar", "ed danger");
-      return '<figure class="tk"><img src="' + src(o.s) + '" alt="' + esc(o.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(o.n) + "</b>" + (o.why ? "<span>" + esc(o.why) + "</span>" : "") + '<span class="price">' + usd(o.usd) + "</span>" + (isAdmin ? '<span class="edrow">' + btns + "</span>" : "") + "</figcaption></figure>";
+      return '<figure class="tk"' + zm(o.s, o.n) + '><img src="' + src(o.s) + '" alt="' + esc(o.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(o.n) + "</b>" + (o.why ? "<span>" + esc(o.why) + "</span>" : "") + '<span class="price">' + usd(o.usd) + "</span>" + (isAdmin ? '<span class="edrow">' + btns + "</span>" : "") + "</figcaption></figure>";
     }).join("") + "</div>";
   }
 
@@ -592,46 +630,51 @@
       '<div class="stats"><span class="stat"><b class="num">' + p.total + '</b>cambios</span><span class="stat"><b class="num">' + p.done + '</b>en el mazo</span><span class="stat"><b class="num">' + p.have + '</b>por meter</span><span class="stat"><b class="num">' + p.need + '</b>por conseguir</span><span class="stat"><b>' + usd(p.cost) + "</b> por comprar</span></div>" +
       '<ul class="how">' + d.how.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ul>" +
       '<p class="msg" id="cloud-msg" aria-live="polite"></p>' + (isAdmin ? '<div class="row" style="margin-top:12px">' + act("edit-deck", da(d), "Editar mazo", "btn") + act("add-change", da(d), "+ Agregar cambio", "btn primary") + "</div>" : "") + "</div>" +
-      '<figure class="art"><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>';
+      '<figure class="art"' + zm(d.cs, d.commander) + '><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>';
     var pend = "<section>" + secH("Pendientes", (p.need + p.have) + " por resolver") + '<p class="grp-sub">Marca cada carta cuando la consigas y cuando la metas al mazo.</p><ul class="plist">' + pendingRows(d) + "</ul>" + notesBlock(d) + "</section>";
     var ch = d.changes.map(function (g) {
       return "<section>" + secH(esc(g.g), g.items.length + " cambio" + (g.items.length > 1 ? "s" : ""), act("add-change", da(d) + ' data-group="' + esc(g.g) + '"', "+ Cambio")) + '<p class="grp-sub">' + esc(g.d || "") + "</p>" +
         '<ol class="swaps">' + g.items.map(function (it) {
           var st = stOf(d, it);
-          var out = it.out ? '<figure class="out"><img src="' + src(it.os) + '" alt="' + esc(it.out) + '" width="420" height="585" loading="lazy"></figure>' : '<div class="free">espacio libre</div>';
-          return '<li class="swap st-' + st + '"><div class="pair"><figure class="in"><img src="' + src(it.is) + '" alt="' + esc(it.in) + '" width="420" height="585" loading="lazy"></figure><div class="arrow" aria-hidden="true"><span>entra</span><span>←</span><span>sale</span></div>' + out + "</div>" +
+          var out = it.out ? '<figure class="out"' + zm(it.os, it.out) + '><img src="' + src(it.os) + '" alt="' + esc(it.out) + '" width="420" height="585" loading="lazy"></figure>' : '<div class="free">espacio libre</div>';
+          return '<li class="swap st-' + st + '"><div class="pair"><figure class="in"' + zm(it.is, it.in) + '><img src="' + src(it.is) + '" alt="' + esc(it.in) + '" width="420" height="585" loading="lazy"></figure><div class="arrow" aria-hidden="true"><span>entra</span><span>←</span><span>sale</span></div>' + out + "</div>" +
             '<div class="txt"><p class="names"><b>' + esc(it.in) + '</b> <span class="by">por</span> <span class="o">' + (it.out ? esc(it.out) : "espacio libre") + '</span></p><p class="why">' + esc(it.why) + '</p><div class="row">' + seg(d.id, it.in, st) + '<span class="price">' + usd(it.usd) + "</span></div>" +
             (isAdmin ? '<div class="edrow">' + act("edit-change", da(d, it.in), "Editar") + act("del-change", da(d, it.in), "Quitar cambio", "ed danger") + "</div>" : "") + "</div></li>";
         }).join("") + "</ol></section>";
     }).join("");
     if (!d.changes.length) ch = "<section>" + secH("Cambios", "0", act("add-change", da(d), "+ Cambio")) + '<p class="grp-sub">Todavía no hay cambios planeados. Un cambio es una carta que entra y otra que sale.</p></section>';
-    var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];
-    var sharedSet = {}; sharedCards().forEach(function (x) { if (x.decks.indexOf(d) >= 0) sharedSet[x.n] = x.decks.length; });
-    var grid = '<div class="dgroup"><h3>Comandante <span>1</span></h3><div class="mgrid">' + mini(d, { n: d.commander, s: d.cs }, 0, true) + "</div></div>";
-    var count = 1;
-    order.forEach(function (g) {
-      var cs = d.cards.filter(function (c) { return (order.indexOf(c.g) >= 0 ? c.g : "Otros") === g; });
-      if (!cs.length) return;
-      var n = cs.reduce(function (a, c) { return a + (c.q || 1); }, 0); count += n;
-      grid += '<div class="dgroup"><h3>' + g + " <span>" + n + '</span></h3><div class="mgrid">' + cs.map(function (c) { return mini(d, c, sharedSet[c.n]); }).join("") + "</div></div>";
-    });
-    var full = "<section>" + secH("Mazo completo", count + " cartas", act("add-card", da(d), "+ Cartas")) + '<p class="grp-sub">Con todos los cambios aplicados. Etiquetas: <b>Comprar</b> falta conseguirla, <b>Meter</b> ya la tienes pero no está en el mazo, <b>×2</b> también está en otro mazo.</p>' + grid + "</section>";
+    var fd = fullDeck(d);
+    var full = "<section>" + secH("Mazo completo", fd.count + " cartas", act("add-card", da(d), "+ Cartas")) + '<p class="grp-sub">Con todos los cambios aplicados. Toca una carta para verla grande. Etiquetas: <b>Comprar</b> falta conseguirla, <b>Meter</b> ya la tienes pero no está en el mazo, <b>×2</b> también está en otro mazo.</p>' + fd.html + "</section>";
     var tk = state.tokens[d.id] || {};
     var toks = "<section>" + secH("Tokens", "para tener a mano", act("add-token", da(d), "+ Token")) + '<p class="grp-sub">Lo que genera el mazo y cuántos conviene tener.</p><div class="tgrid">' + d.tokens.map(function (t) {
-      return '<figure class="tk"><img src="' + src(t.s) + '" alt="Token ' + esc(t.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(t.n) + (t.pt ? " " + esc(t.pt) : "") + ' <span class="qn">×' + esc(t.q) + "</span></b>" + ((t.from || []).length ? "<span>Lo genera " + esc(t.from.slice(0, 3).join(", ")) + (t.from.length > 3 ? " y más" : "") + "</span>" : "") +
+      return '<figure class="tk"' + zm(t.s, t.n) + '><img src="' + src(t.s) + '" alt="Token ' + esc(t.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(t.n) + (t.pt ? " " + esc(t.pt) : "") + ' <span class="qn">×' + esc(t.q) + "</span></b>" + ((t.from || []).length ? "<span>Lo genera " + esc(t.from.slice(0, 3).join(", ")) + (t.from.length > 3 ? " y más" : "") + "</span>" : "") +
         '<label class="chk"><input type="checkbox" data-token="' + esc(t.n) + '" data-deck="' + d.id + '"' + (tk[t.n] ? " checked" : "") + "> Ya los tengo</label>" + (isAdmin ? '<span class="edrow">' + act("del-token", da(d, t.n), "Quitar", "ed danger") + "</span>" : "") + "</figcaption></figure>";
     }).join("") + "</div></section>";
     var opt = "<section>" + secH("Posibles", d.optional.length + "", act("add-opt", da(d), "+ Posible")) + listCards(d, d.optional, "opt") + "</section>";
     var side = "<section>" + secH("Sideboard", d.side.length + "", act("add-side", da(d), "+ Sideboard")) + listCards(d, d.side, "side") + "</section>";
     return head + pend + ch + full + toks + opt + side;
   }
+  function fullDeck(d) {
+    var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];
+    var sharedSet = {};
+    if (isAdmin) sharedCards().forEach(function (x) { if (x.decks.indexOf(d) >= 0) sharedSet[x.n] = x.decks.length; });
+    var html = '<div class="dgroup"><h3>Comandante <span>1</span></h3><div class="mgrid">' + mini(d, { n: d.commander, s: d.cs }, 0, true) + "</div></div>";
+    var count = 1;
+    order.forEach(function (g) {
+      var cs = d.cards.filter(function (c) { return (order.indexOf(c.g) >= 0 ? c.g : "Otros") === g; });
+      if (!cs.length) return;
+      var n = cs.reduce(function (a, c) { return a + (c.q || 1); }, 0); count += n;
+      html += '<div class="dgroup"><h3>' + g + " <span>" + n + '</span></h3><div class="mgrid">' + cs.map(function (c) { return mini(d, c, sharedSet[c.n]); }).join("") + "</div></div>";
+    });
+    return { html: html, count: count };
+  }
   function mini(d, c, shared, isCmd) {
     var ch = changeFor(d, c.n), b = "";
-    if (ch) { var s = stOf(d, ch); if (s === "need") b = '<span class="badge need">Comprar</span>'; else if (s === "have") b = '<span class="badge have">Meter</span>'; }
+    if (ch) { var s = stOf(d, ch); if (s === "need") b = '<span class="badge need">' + (isAdmin ? "Comprar" : "Falta") + "</span>"; else if (s === "have" && isAdmin) b = '<span class="badge have">Meter</span>'; }
     var sh = shared ? '<span class="badge shared">×' + shared + "</span>" : "";
     var q = c.q ? '<span class="q">×' + c.q + "</span>" : "";
     var x = isAdmin && !isCmd ? '<button type="button" class="mini-x" data-act="del-card"' + da(d, c.n) + ' aria-label="Quitar ' + esc(c.n) + '">×</button>' : "";
-    return '<figure class="m"><div class="mi">' + thumb(c.s, esc(c.n)) + b + sh + q + x + "</div><figcaption>" + esc(c.n) + "</figcaption></figure>";
+    return '<figure class="m"' + zm(c.s, c.n) + '><div class="mi">' + thumb(c.s, esc(c.n)) + b + sh + q + x + "</div><figcaption>" + esc(c.n) + "</figcaption></figure>";
   }
 
   function viewPending() {
@@ -674,7 +717,7 @@
     var cards = EXTRA.map(function (x) {
       var d = deckById(x.deck), ok = !!state.extra[x.n];
       if (ok) got++; else if (x.usd > 0) total += x.usd;
-      return '<figure class="tk' + (ok ? " got" : "") + '"><img src="' + src(x.s) + '" alt="' + esc(x.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(x.n) + "</b><span>Para " + (d ? '<a href="#' + x.deck + '">' + esc(d.title) + "</a>" : "algún mazo") + ". " + esc(x.why || "") + '</span><span class="price">' + usd(x.usd) + '</span><label class="chk"><input type="checkbox" data-extra="' + esc(x.n) + '"' + (ok ? " checked" : "") + "> La conseguí</label>" +
+      return '<figure class="tk' + (ok ? " got" : "") + '"' + zm(x.s, x.n) + '><img src="' + src(x.s) + '" alt="' + esc(x.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(x.n) + "</b><span>Para " + (d ? '<a href="#' + x.deck + '">' + esc(d.title) + "</a>" : "algún mazo") + ". " + esc(x.why || "") + '</span><span class="price">' + usd(x.usd) + '</span><label class="chk"><input type="checkbox" data-extra="' + esc(x.n) + '"' + (ok ? " checked" : "") + "> La conseguí</label>" +
         (isAdmin ? '<span class="edrow">' + act("extra-opt", ' data-card="' + esc(x.n) + '"', "Pasar a posibles del mazo") + act("del-extra", ' data-card="' + esc(x.n) + '"', "Quitar", "ed danger") + "</span>" : "") + "</figcaption></figure>";
     }).join("");
     var head = '<section class="intro"><span class="tape">Lista del vendedor</span><h1>Espontáneo</h1><p class="lede">' + (EXTRA.length ? "Cartas sueltas que podrían servir. Todavía no están en ningún mazo: cuando consigas una, decides qué sale. Llevas <b>" + got + " de " + EXTRA.length + "</b>; el resto suma <b>" + usd(total) + "</b>." : "Vacío por ahora. Aquí van las cartas sueltas que podrían servir, antes de decidir a qué mazo van.") + "</p>" + (isAdmin ? '<div class="row">' + act("add-extra", "", "+ Agregar carta", "btn primary") + "</div>" : "") + "</section>";
