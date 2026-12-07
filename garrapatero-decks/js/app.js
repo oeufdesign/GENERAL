@@ -1,0 +1,753 @@
+/* Garrapatero Decks — mazos, cambios, pendientes y editor.
+   Datos: Firestore (doc garrapatero/mazos = mazos y listas; garrapatero/estado = progreso).
+   Sin Firebase configurado, todo se guarda en este navegador. */
+(function () {
+  "use strict";
+  var KEY = "garrapatero-decks-v1", KEY_DB = "garrapatero-mazos-v1";
+  var STATUS = { need: "Por conseguir", have: "Conseguida", done: "En el mazo" };
+  var RESERVED = { inicio: 1, pendientes: 1, espontaneo: 1, compartidas: 1, respaldo: 1 };
+  var SPR = window.GP_SPR || {};
+  var SEED = { decks: window.GP_DECKS || [], extra: window.GP_EXTRA || [], imgs: {} };
+  var app = document.getElementById("app");
+  var nav = document.getElementById("nav");
+
+  /* ---------- Utilidades ---------- */
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function usd(v) { return v == null || v < 0 ? "Precio por confirmar" : "~" + v.toFixed(2).replace(".", ",") + " USD"; }
+  function slug(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function groupOf(t) {
+    t = t || "";
+    if (/Creature/.test(t)) return "Criaturas";
+    if (/Planeswalker/.test(t)) return "Planeswalkers";
+    if (/Land/.test(t)) return "Tierras";
+    if (/Instant/.test(t)) return "Instantáneos";
+    if (/Sorcery/.test(t)) return "Conjuros";
+    if (/Artifact/.test(t)) return "Artefactos";
+    if (/Enchantment/.test(t)) return "Encantamientos";
+    return "Otros";
+  }
+
+  /* ---------- Datos de mazos ---------- */
+  var DB, DECKS, EXTRA, IMGS, BIG, LOCAL = {};
+  // Imágenes que ya vienen en img/n (para no reemplazarlas sin querer)
+  SEED.decks.forEach(function (d) {
+    LOCAL[d.cs] = 1;
+    (d.changes || []).forEach(function (g) { g.items.forEach(function (it) { LOCAL[it.is] = 1; if (it.os) LOCAL[it.os] = 1; }); });
+    (d.tokens || []).forEach(function (t) { LOCAL[t.s] = 1; });
+    (d.optional || []).forEach(function (o) { LOCAL[o.s] = 1; });
+  });
+  function setDB(db) {
+    DB = db || clone(SEED);
+    DB.decks = DB.decks || []; DB.extra = DB.extra || []; DB.imgs = DB.imgs || {};
+    DB.decks.forEach(function (d) {
+      ["cards", "changes", "tokens", "optional", "side", "how"].forEach(function (k) { d[k] = d[k] || []; });
+    });
+    DECKS = DB.decks; EXTRA = DB.extra; IMGS = DB.imgs; BIG = {};
+    DECKS.forEach(function (d) { BIG[d.cs] = 1; d.changes.forEach(function (g) { g.items.forEach(function (it) { BIG[it.is] = 1; }); }); });
+  }
+  function src(s) { return IMGS[s] || "img/n/" + s + ".jpg"; }
+  function regImg(r) { if (r && r.img && (r.explicit || !LOCAL[r.s])) IMGS[r.s] = r.img; }
+  function thumb(s, alt) {
+    var p = SPR[s];
+    if (IMGS[s] || BIG[s] || LOCAL[s] || !p) return '<img src="' + (IMGS[s] || ((BIG[s] || LOCAL[s]) ? "img/n/" + s + ".jpg" : "img/s/" + s + ".jpg")) + '" alt="' + alt + '" width="146" height="204" loading="lazy">';
+    var c = p[1] % 10, r = Math.floor(p[1] / 10);
+    return '<span class="spr" role="img" aria-label="' + alt + '" style="background-image:url(img/sp/' + p[0] + ".jpg);background-position:" + (c * 100 / 9).toFixed(3) + "% " + (r * 100 / 9).toFixed(3) + '%"></span>';
+  }
+
+  /* ---------- Estado (progreso) ---------- */
+  function blank() { return { status: {}, copies: {}, tokens: {}, notes: {}, extra: {} }; }
+  var state = blank();
+  try { var raw = localStorage.getItem(KEY); if (raw) state = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+  try { var rawDb = localStorage.getItem(KEY_DB); setDB(rawDb ? JSON.parse(rawDb) : null); } catch (e) { setDB(null); }
+
+  /* ---------- Firebase ---------- */
+  var CFG = window.GP_FIREBASE || {};
+  var ADMIN = String(CFG.adminEmail || "").trim().toLowerCase();
+  var hasFb = !!(window.firebase && CFG.config && CFG.config.apiKey && CFG.config.apiKey.indexOf("PEGA") < 0);
+  var stateRef = null, decksRef = null, user = null, saveT = null, saveDT = null;
+  var decksStatus = hasFb ? "loading" : "local"; // loading | ok | missing | local
+  var isAdmin = !hasFb;
+
+  function cache() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function cacheDB() { try { localStorage.setItem(KEY_DB, JSON.stringify(DB)); } catch (e) {} }
+  function push(ref, obj, t) {
+    setSync("Guardando…");
+    return ref.set({ data: JSON.stringify(obj), updated: firebase.firestore.FieldValue.serverTimestamp() })
+      .then(function () { setSync("Guardado en la nube"); }, function (err) { setSync("No se pudo guardar: " + (err && err.code || "error"), true); });
+  }
+  function save() {
+    cache();
+    if (!hasFb || !isAdmin || !stateRef) return;
+    clearTimeout(saveT); saveT = setTimeout(function () { push(stateRef, state); }, 500);
+  }
+  function saveDecks() {
+    setDB(DB); cacheDB();
+    if (hasFb && isAdmin && decksRef) { clearTimeout(saveDT); saveDT = setTimeout(function () { push(decksRef, DB); }, 300); }
+  }
+  function maybeSeed() {
+    // Primera vez: sube los mazos de data/decks.js a Firestore
+    if (hasFb && isAdmin && decksStatus === "missing") { decksStatus = "ok"; push(decksRef, DB); }
+  }
+  function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
+  var pendingMsg = "";
+  function flash(t) { var n = document.getElementById("cloud-msg"); if (n) n.textContent = t; else pendingMsg = t; }
+  function wubrg(s) { s = String(s || "").toUpperCase(); return "WUBRG".split("").filter(function (c) { return s.indexOf(c) >= 0; }).join(""); }
+  function authBar() {
+    var el = document.getElementById("auth"); if (!el) return;
+    if (!hasFb) { el.innerHTML = '<span class="sync">Modo local</span>'; return; }
+    if (!user) { el.innerHTML = '<button class="btn" type="button" id="login">Entrar con Google</button>'; return; }
+    el.innerHTML = '<span class="who">' + (isAdmin ? "Admin · " : "Solo lectura · ") + esc(user.email) + "</span>" + (isAdmin ? '<span class="sync" id="sync">Sincronizado</span>' : "") + '<button class="btn" type="button" id="logout">Salir</button>';
+  }
+  function initFirebase() {
+    firebase.initializeApp(CFG.config);
+    var fs = firebase.firestore();
+    stateRef = fs.collection("garrapatero").doc("estado");
+    decksRef = fs.collection("garrapatero").doc("mazos");
+    var onErr = function () { flash("No se pudo leer la base de datos. Mostrando la última copia guardada en este navegador."); };
+    stateRef.onSnapshot(function (snap) {
+      if (snap.metadata.hasPendingWrites) return;
+      if (snap.exists) { try { state = Object.assign(blank(), JSON.parse(snap.data().data || "{}")); cache(); } catch (e) {} }
+      render(true);
+    }, onErr);
+    decksRef.onSnapshot(function (snap) {
+      if (snap.metadata.hasPendingWrites) return;
+      if (snap.exists) { try { setDB(JSON.parse(snap.data().data)); cacheDB(); decksStatus = "ok"; } catch (e) {} }
+      else { decksStatus = "missing"; setDB(clone(SEED)); maybeSeed(); }
+      render(true);
+    }, onErr);
+    firebase.auth().onAuthStateChanged(function (u) {
+      user = u;
+      isAdmin = !!(u && u.email && u.email.toLowerCase() === ADMIN);
+      authBar(); maybeSeed(); render(true);
+    });
+    document.getElementById("auth").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.id === "login") {
+        var prov = new firebase.auth.GoogleAuthProvider();
+        firebase.auth().signInWithPopup(prov).catch(function (err) {
+          if (err && /popup/.test(err.code || "")) firebase.auth().signInWithRedirect(prov);
+          else flash("No se pudo entrar: " + (err && err.code || "error"));
+        });
+      }
+      if (b.id === "logout") firebase.auth().signOut();
+    });
+  }
+
+  /* ---------- Consultas sobre mazos ---------- */
+  function deckById(id) { for (var i = 0; i < DECKS.length; i++) if (DECKS[i].id === id) return DECKS[i]; return null; }
+  function items(d) { var a = []; d.changes.forEach(function (g) { g.items.forEach(function (it) { a.push(it); }); }); return a; }
+  function stOf(d, it) { var s = state.status[d.id]; return (s && s[it.in]) || it.st; }
+  function setSt(d, name, v) { (state.status[d.id] = state.status[d.id] || {})[name] = v; save(); }
+  function changeFor(d, name) { var r = null; items(d).forEach(function (it) { if (it.in === name) r = it; }); return r; }
+  function owned(d, name) {
+    var ch = changeFor(d, name);
+    if (ch) return stOf(d, ch) !== "need";
+    return d.cards.some(function (c) { return c.n === name && !c.basic; });
+  }
+  function seg(deckId, name, st) {
+    return '<div class="seg" role="group" aria-label="Estado de ' + esc(name) + '">' +
+      ["need", "have", "done"].map(function (k) {
+        return '<button type="button" data-deck="' + esc(deckId) + '" data-card="' + esc(name) + '" data-st="' + k + '" aria-pressed="' + (st === k) + '">' + STATUS[k] + "</button>";
+      }).join("") + "</div>";
+  }
+  function pips(c) { return '<span class="pips" aria-label="Colores">' + String(c || "").split("").map(function (x) { return '<i class="pip p' + x + '"></i>'; }).join("") + "</span>"; }
+  function progress(d) {
+    var all = items(d), done = 0, need = 0, have = 0, cost = 0;
+    all.forEach(function (it) { var s = stOf(d, it); if (s === "done") done++; else if (s === "have") have++; else { need++; if (it.usd > 0) cost += it.usd; } });
+    return { total: all.length, done: done, have: have, need: need, cost: cost };
+  }
+  function inOtherDecks(d, name) { return DECKS.filter(function (o) { return o.id !== d.id && !o.wish && owned(o, name); }); }
+  function sharedCards() {
+    var map = {};
+    DECKS.forEach(function (d) {
+      if (d.wish) return;
+      d.cards.forEach(function (c) { if (c.basic) return; (map[c.n] = map[c.n] || { n: c.n, s: c.s, decks: [] }).decks.push(d); });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return x.decks.length > 1; })
+      .sort(function (a, b) { return b.decks.length - a.decks.length || a.n.localeCompare(b.n); });
+  }
+  function copiesOf(name) { var v = state.copies[name]; return typeof v === "number" ? v : 1; }
+
+  /* ---------- Operaciones de edición ---------- */
+  function addCard(d, c) {
+    var ex = d.cards.filter(function (x) { return x.n === c.n; })[0];
+    if (ex) { if (ex.basic || c.basic) ex.q = (ex.q || 1) + (c.q || 1); return; }
+    var o = { n: c.n, s: c.s, g: c.g || "Otros", new: true };
+    if (c.q > 1) o.q = c.q;
+    if (c.basic) o.basic = true;
+    d.cards.push(o);
+  }
+  function takeCard(d, name) {
+    for (var k = 0; k < d.cards.length; k++) if (d.cards[k].n === name) {
+      var c = d.cards[k];
+      if (c.q > 1) { c.q--; return { n: c.n, s: c.s, g: c.g, basic: c.basic }; }
+      d.cards.splice(k, 1); return c;
+    }
+    return null;
+  }
+  function addChange(d, it, groupName) {
+    var g = d.changes.filter(function (x) { return x.g === groupName; })[0];
+    if (!g) { g = { g: groupName, d: "", items: [] }; d.changes.push(g); }
+    g.items.push(it);
+    if (!d.cards.some(function (c) { return c.n === it.in; })) addCard(d, { n: it.in, s: it.is, g: it.ig || "Otros" });
+    if (it.out) { var c = takeCard(d, it.out); if (c) { it.og = it.og || c.g; if (c.basic) it.ob = true; } }
+    (state.status[d.id] = state.status[d.id] || {})[it.in] = it.st;
+  }
+  function removeChange(d, name) {
+    var found = null;
+    d.changes.forEach(function (g) { var k = g.items.findIndex(function (x) { return x.in === name; }); if (k >= 0) { found = g.items.splice(k, 1)[0]; } });
+    d.changes = d.changes.filter(function (g) { return g.items.length; });
+    if (!found) return null;
+    takeCard(d, found.in);
+    if (found.out) addCard(d, { n: found.out, s: found.os, g: found.og || "Otros", basic: found.ob });
+    if (state.status[d.id]) delete state.status[d.id][name];
+    return found;
+  }
+  function groupsOf(d) { return d.changes.map(function (g) { return g.g; }); }
+
+  /* ---------- Scryfall ---------- */
+  var SF = "https://api.scryfall.com/";
+  function sf(path, body) {
+    var opt = { headers: { Accept: "application/json" } };
+    if (body) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+    return fetch(SF + path, opt).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+  }
+  function imgOf(c, size) {
+    if (c.image_uris) return c.image_uris[size || "normal"];
+    if (c.card_faces && c.card_faces[0].image_uris) return c.card_faces[0].image_uris[size || "normal"];
+    return null;
+  }
+  function fromCard(c, extra) {
+    var name = c.name.split(" // ")[0];
+    var p = parseFloat(c.prices && c.prices.usd);
+    return Object.assign({ n: name, s: slug(name), img: imgOf(c), usd: isNaN(p) ? -1 : p, g: groupOf(c.type_line), basic: /Basic Land/.test(c.type_line || ""), ci: (c.color_identity || []).join("") }, extra || {});
+  }
+  // Buscador: autocompletar → impresiones → eliges arte. mode: "card" | "token"
+  function mountPicker(root, mode, cb) {
+    root.innerHTML = '<input class="pk-q" type="search" placeholder="' + (mode === "token" ? "Busca un token: Beast, Treasure, Soldier…" : "Nombre de la carta (en inglés)") + '" autocomplete="off"><ul class="pk-sug"></ul><p class="pk-sel msg"></p><div class="pk-prints"></div>';
+    var q = root.querySelector(".pk-q"), sug = root.querySelector(".pk-sug"), prints = root.querySelector(".pk-prints"), sel = root.querySelector(".pk-sel"), t;
+    q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var f = sug.querySelector("button"); if (f) f.click(); else if (mode === "token") load(); } });
+    q.addEventListener("input", function () {
+      clearTimeout(t); var v = q.value.trim();
+      if (v.length < 2) { sug.innerHTML = ""; return; }
+      t = setTimeout(function () {
+        if (mode === "token") { load(); return; }
+        sf("cards/autocomplete?q=" + encodeURIComponent(v)).then(function (r) {
+          sug.innerHTML = r.data.slice(0, 8).map(function (n) { return '<li><button type="button" data-n="' + esc(n) + '">' + esc(n) + "</button></li>"; }).join("");
+        }).catch(function () {});
+      }, 250);
+    });
+    sug.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; q.value = b.dataset.n; sug.innerHTML = ""; load(b.dataset.n); });
+    function load(name) {
+      var v = q.value.trim().replace(/"/g, "");
+      var query = mode === "token" ? "t:token " + v : '!"' + name + '"';
+      prints.innerHTML = '<p class="msg">Buscando…</p>'; sel.textContent = "";
+      sf("cards/search?q=" + encodeURIComponent(query) + "&unique=" + (mode === "token" ? "art&include_extras=true" : "prints") + "&order=released").then(function (r) {
+        var list = r.data.filter(function (c) { return imgOf(c); });
+        var min = null;
+        if (mode !== "token") list.forEach(function (c) { var p = parseFloat(c.prices && c.prices.usd); if (!isNaN(p) && (min === null || p < min)) min = p; });
+        prints.innerHTML = '<p class="lbl">' + (mode === "token" ? "Elige el token" : "Elige la impresión (el precio es el de la más barata)") + "</p>" +
+          list.slice(0, 48).map(function (c, i) { return '<button type="button" class="pk-pr" data-i="' + i + '" title="' + esc(c.name + " · " + c.set_name) + '"><img src="' + imgOf(c, "small") + '" alt="" loading="lazy"></button>'; }).join("");
+        prints.onclick = function (e) { var b = e.target.closest(".pk-pr"); if (b) choose(+b.dataset.i, true); };
+        if (list.length) choose(0, false); else prints.innerHTML = '<p class="msg">No encontré nada.</p>';
+        function choose(i, explicit) {
+          var c = list[i];
+          prints.querySelectorAll(".pk-pr").forEach(function (x) { x.setAttribute("aria-pressed", String(+x.dataset.i === i)); });
+          var r = fromCard(c, { explicit: explicit });
+          if (mode === "token") {
+            r.pt = c.power != null ? c.power + "/" + c.toughness : "";
+            r.s = "tok-" + slug(r.n) + (c.power != null ? "-" + slug(c.power + "-" + c.toughness) : "") + "-" + c.set;
+            r.explicit = true;
+            sel.textContent = r.n + (r.pt ? " " + r.pt : "") + " · " + c.set_name;
+          } else {
+            if (min !== null) r.usd = min;
+            sel.textContent = r.n + " · " + c.set_name + " · " + usd(r.usd);
+          }
+          cb(r);
+        }
+      }).catch(function () { prints.innerHTML = '<p class="msg">No encontré nada.</p>'; });
+    }
+  }
+  // Pega una lista ("1 Sol Ring", "Sol Ring", "2x Forest (M21) 270") y la convierte en cartas
+  function parseList(text) {
+    var out = [];
+    String(text || "").split(/\r?\n/).forEach(function (l) {
+      l = l.trim(); if (!l || /^(\/\/|#)/.test(l)) return;
+      if (/^(commander|deck|mainboard|sideboard|maybeboard|companion)\s*:?$/i.test(l)) return;
+      var m = l.match(/^(\d+)\s*x?\s+(.+)$/i), q = 1, n = l;
+      if (m) { q = +m[1]; n = m[2]; }
+      n = n.replace(/\s+\([A-Za-z0-9]{2,6}\).*$/, "").replace(/\s+\*[A-Z]\*$/, "").replace(/\s+#.*$/, "").trim();
+      if (n) out.push({ q: q, name: n });
+    });
+    return out;
+  }
+  function lookupList(lines, onProgress) {
+    var found = [], missing = [], chunks = [];
+    for (var i = 0; i < lines.length; i += 75) chunks.push(lines.slice(i, i + 75));
+    var p = Promise.resolve();
+    chunks.forEach(function (ch, k) {
+      p = p.then(function () {
+        if (onProgress) onProgress(k + 1, chunks.length);
+        return sf("cards/collection", { identifiers: ch.map(function (x) { return { name: x.name }; }) }).then(function (r) {
+          var byName = {};
+          r.data.forEach(function (c) { byName[c.name.toLowerCase()] = c; byName[c.name.split(" // ")[0].toLowerCase()] = c; });
+          ch.forEach(function (x) { var c = byName[x.name.toLowerCase()]; if (c) found.push(fromCard(c, { q: x.q })); else missing.push(x.name); });
+          return new Promise(function (res) { setTimeout(res, 120); });
+        });
+      });
+    });
+    return p.then(function () { return { found: found, missing: missing }; });
+  }
+  function importInto(d, text, msgEl) {
+    var lines = parseList(text);
+    if (!lines.length) return Promise.resolve("");
+    return lookupList(lines, function (k, n) { if (msgEl) msgEl.textContent = "Buscando cartas en Scryfall… " + k + "/" + n; }).then(function (r) {
+      r.found.forEach(function (c) { if (c.n === d.commander) return; regImg(c); addCard(d, c); });
+      return r.missing.length ? "No encontré: " + r.missing.join(", ") : "";
+    });
+  }
+
+  /* ---------- Diálogos ---------- */
+  var dlg = document.createElement("dialog"); dlg.id = "dlg"; dlg.className = "dlg"; document.body.appendChild(dlg);
+  function openDlg(title, body, onOk, okLabel) {
+    dlg.innerHTML = '<form class="dlg-f"><div class="dlg-h"><h2>' + esc(title) + '</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div><div class="dlg-b">' + body +
+      '</div><p class="msg dlg-err" aria-live="polite"></p><div class="row dlg-a"><button class="btn primary" type="submit">' + esc(okLabel || "Guardar") + '</button><button class="btn" type="button" data-close>Cancelar</button></div></form>';
+    var f = dlg.querySelector("form"), err = dlg.querySelector(".dlg-err");
+    dlg.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = function () { dlg.close(); }; });
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var r = onOk(f, err);
+      if (r && r.then) {
+        f.querySelector("[type=submit]").disabled = true;
+        r.then(function (m) { f.querySelector("[type=submit]").disabled = false; if (m) err.textContent = m; else dlg.close(); });
+      } else if (r) err.textContent = r; else dlg.close();
+    };
+    dlg.showModal();
+    var first = dlg.querySelector("input,textarea,select"); if (first) first.focus();
+    return f;
+  }
+  function fld(label, html) { return '<label class="fld"><span class="lbl">' + label + "</span>" + html + "</label>"; }
+  function cardPreview(r) { return '<div class="pk-fixed">' + thumb(r.s, "") + "<b>" + esc(r.n) + "</b><small>" + usd(r.usd) + "</small></div>"; }
+  function groupSelect(d, cur) {
+    var gs = groupsOf(d);
+    return '<select name="grp">' + gs.map(function (g) { return '<option' + (g === cur ? " selected" : "") + ">" + esc(g) + "</option>"; }).join("") + '<option value="__new"' + (gs.length ? "" : " selected") + '>Nuevo grupo…</option></select><input name="grpn" placeholder="Nombre del grupo (ej.: Maná, Remate, Protección)"' + (gs.length ? " hidden" : "") + ">";
+  }
+  function wireGroup(f) { var s = f.elements.grp; s.onchange = function () { f.elements.grpn.hidden = s.value !== "__new"; }; }
+  function readGroup(f) { return f.elements.grp.value === "__new" ? (f.elements.grpn.value.trim() || "Cambios") : f.elements.grp.value; }
+  function outSelect(d, exclude, cur) {
+    var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];
+    var h = '<select name="out"><option value="">Espacio libre (no sale nada)</option>';
+    order.forEach(function (g) {
+      var cs = d.cards.filter(function (c) { return c.g === g && c.n !== exclude; });
+      if (cs.length) h += '<optgroup label="' + g + '">' + cs.map(function (c) { return '<option value="' + esc(c.n) + '"' + (c.n === cur ? " selected" : "") + ">" + esc(c.n) + (c.q ? " (×" + c.q + ")" : "") + "</option>"; }).join("") + "</optgroup>";
+    });
+    return h + "</select>";
+  }
+
+  // Cambio: entra una carta (buscada o ya elegida) y sale otra del mazo
+  function dlgChange(d, pre, opts) {
+    opts = opts || {};
+    var pick = pre || null, editing = opts.edit;
+    var body = fld("Entra", pre ? cardPreview(pre) : '<div class="pk"></div>') +
+      fld("Sale", outSelect(d, pre && pre.n, editing && editing.out)) +
+      fld("Grupo", groupSelect(d, opts.group)) +
+      fld("Por qué", '<textarea name="why" rows="2" placeholder="Qué aporta al mazo">' + esc(editing ? editing.why : (pre && pre.why) || "") + "</textarea>") +
+      (editing ? "" : fld("Estado", '<select name="st"><option value="need">Por conseguir</option><option value="have">Ya la tengo</option><option value="done">Ya está en el mazo</option></select>'));
+    var f = openDlg(editing ? "Editar cambio" : "Nuevo cambio", body, function (f) {
+      if (!pick) return "Busca y elige la carta que entra.";
+      var group = readGroup(f), outName = f.elements.out.value;
+      var outCard = outName ? d.cards.filter(function (c) { return c.n === outName; })[0] : null;
+      var st = editing ? stOf(d, editing) : f.elements.st.value;
+      if (editing) removeChange(d, editing.in);
+      if (!editing && changeFor(d, pick.n)) return "Esa carta ya tiene un cambio en este mazo.";
+      regImg(pick);
+      var it = { in: pick.n, is: pick.s, out: outName || null, os: outCard ? outCard.s : null, why: f.elements.why.value.trim(), usd: pick.usd, st: st, ig: pick.g || "Otros" };
+      addChange(d, it, group);
+      if (opts.after) opts.after();
+      save(); saveDecks(); render(true);
+    }, editing ? "Guardar" : "Agregar cambio");
+    wireGroup(f);
+    if (!pre) mountPicker(f.querySelector(".pk"), "card", function (r) { pick = r; });
+    else if (!pre.g || pre.g === "Otros") {
+      sf("cards/named?exact=" + encodeURIComponent(pre.n)).then(function (c) { pick.g = groupOf(c.type_line); }).catch(function () {});
+    }
+  }
+  // Lista simple (posibles / sideboard / espontáneo)
+  function dlgSimple(title, list, withDeck, deckId) {
+    var pick = null;
+    var body = fld("Carta", '<div class="pk"></div>') +
+      (withDeck ? fld("Para el mazo", '<select name="deck">' + DECKS.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === deckId ? " selected" : "") + ">" + esc(d.title) + "</option>"; }).join("") + "</select>") : "") +
+      fld("Nota", '<textarea name="why" rows="2" placeholder="Por qué te interesa"></textarea>');
+    var f = openDlg(title, body, function (f) {
+      if (!pick) return "Busca y elige una carta.";
+      regImg(pick);
+      var o = { n: pick.n, s: pick.s, why: f.elements.why.value.trim(), usd: pick.usd, g: pick.g };
+      if (withDeck) o.deck = f.elements.deck.value;
+      list.push(o); saveDecks(); render(true);
+    }, "Agregar");
+    mountPicker(f.querySelector(".pk"), "card", function (r) { pick = r; });
+  }
+  function dlgAddCards(d) {
+    var pick = null;
+    var body = fld("Buscar una carta", '<div class="pk"></div>') + fld("Cantidad", '<input name="q" type="number" min="1" max="99" value="1">') +
+      fld("…o pega una lista", '<textarea name="list" rows="6" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Forest"></textarea>') +
+      '<p class="grp-sub">Las cartas se agregan al mazo completo. Para un cambio (entra una, sale otra) usa “Agregar cambio”.</p>';
+    var f = openDlg("Agregar cartas al mazo", body, function (f, err) {
+      var text = f.elements.list.value;
+      if (pick) { regImg(pick); addCard(d, Object.assign({}, pick, { q: Math.max(1, +f.elements.q.value || 1) })); }
+      if (!pick && !text.trim()) return "Busca una carta o pega una lista.";
+      return importInto(d, text, err).then(function (m) { saveDecks(); render(true); return m; });
+    }, "Agregar");
+    mountPicker(f.querySelector(".pk"), "card", function (r) { pick = r; });
+  }
+  function dlgToken(d) {
+    var pick = null;
+    var body = fld("Token", '<div class="pk"></div>') + fld("Cuántos tener", '<input name="q" value="4">') + fld("Lo generan", '<input name="from" placeholder="Cartas separadas por coma">');
+    var f = openDlg("Agregar token", body, function (f) {
+      if (!pick) return "Busca y elige el token.";
+      regImg(pick);
+      d.tokens.push({ n: pick.n, s: pick.s, pt: pick.pt, q: f.elements.q.value.trim() || "1", from: f.elements.from.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean) });
+      saveDecks(); render(true);
+    }, "Agregar");
+    mountPicker(f.querySelector(".pk"), "token", function (r) { pick = r; });
+  }
+  function dlgDeck(d) {
+    var isNew = !d, pick = null;
+    d = d || { title: "", sub: "", colors: "", how: [], wish: false };
+    var body = fld("Nombre del mazo", '<input name="title" required value="' + esc(d.title) + '" placeholder="Ej.: Dragones de Miirym">') +
+      fld("Subtítulo", '<input name="sub" value="' + esc(d.sub) + '" placeholder="Ej.: Tres colores · copias de dragones">') +
+      fld(isNew ? "Comandante" : "Cambiar comandante (opcional)", (isNew ? "" : '<p class="grp-sub">Actual: ' + esc(d.commander) + "</p>") + '<div class="pk"></div>') +
+      fld("Colores", '<input name="colors" value="' + esc(d.colors) + '" placeholder="WUBRG" maxlength="5">') +
+      fld("Cómo se juega (una idea por línea)", '<textarea name="how" rows="3">' + esc(d.how.join("\n")) + "</textarea>") +
+      '<label class="chk"><input type="checkbox" name="wish"' + (d.wish ? " checked" : "") + "> Mazo por comprar (todavía no lo tengo)</label>" +
+      (isNew ? fld("Lista del mazo (opcional)", '<textarea name="list" rows="6" placeholder="Pega la lista: 1 Sol Ring, 1 Command Tower…"></textarea>') :
+        '<div class="row" style="margin-top:14px"><button class="btn" type="button" data-act="deck-left" data-deck="' + esc(d.id) + '">← Mover</button><button class="btn" type="button" data-act="deck-right" data-deck="' + esc(d.id) + '">Mover →</button><button class="btn danger" type="button" data-act="deck-del" data-deck="' + esc(d.id) + '">Eliminar mazo</button></div>');
+    var f = openDlg(isNew ? "Nuevo mazo" : "Editar mazo", body, function (f, err) {
+      var title = f.elements.title.value.trim();
+      if (!title) return "Ponle nombre al mazo.";
+      if (isNew && !pick) return "Busca y elige el comandante.";
+      d.title = title; d.sub = f.elements.sub.value.trim();
+      d.how = f.elements.how.value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      d.wish = f.elements.wish.checked;
+      if (pick) { regImg(Object.assign({}, pick, { explicit: true })); d.commander = pick.n; d.cs = pick.s; if (!f.elements.colors.value.trim()) f.elements.colors.value = wubrg(pick.ci); }
+      d.colors = wubrg(f.elements.colors.value);
+      if (!isNew) { saveDecks(); render(true); return; }
+      var base = slug(title) || "mazo", id = base, n = 2;
+      while (deckById(id) || RESERVED[id]) id = base + "-" + n++;
+      Object.assign(d, { id: id, cards: [], changes: [], tokens: [], optional: [], side: [] });
+      DB.decks.push(d);
+      return importInto(d, f.elements.list.value, err).then(function (m) {
+        if (m) pendingMsg = m;
+        saveDecks(); location.hash = id; render();
+      });
+    }, isNew ? "Crear mazo" : "Guardar");
+    mountPicker(f.querySelector(".pk"), "card", function (r) { pick = r; if (!f.elements.colors.value.trim()) f.elements.colors.value = wubrg(r.ci); });
+  }
+
+  /* ---------- Botones de edición ---------- */
+  function act(a, attrs, label, cls) { return isAdmin ? '<button type="button" class="' + (cls || "ed") + '" data-act="' + a + '"' + attrs + ">" + label + "</button>" : ""; }
+  function da(d, name) { return ' data-deck="' + esc(d.id) + '"' + (name != null ? ' data-card="' + esc(name) + '"' : ""); }
+  function armed(b) {
+    if (b.dataset.armed) return true;
+    b.dataset.armed = "1"; var t = b.textContent; b.textContent = "¿Seguro?";
+    setTimeout(function () { if (b.isConnected) { delete b.dataset.armed; b.textContent = t; } }, 3000);
+    return false;
+  }
+  function findIn(list, name) { for (var i = 0; i < list.length; i++) if (list[i].n === name) return i; return -1; }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b || !isAdmin) return;
+    var d = deckById(b.dataset.deck), name = b.dataset.card, a = b.dataset.act, i;
+    switch (a) {
+      case "new-deck": dlgDeck(null); break;
+      case "edit-deck": dlgDeck(d); break;
+      case "deck-left": case "deck-right":
+        i = DECKS.indexOf(d); var j = a === "deck-left" ? i - 1 : i + 1;
+        if (j < 0 || j >= DECKS.length) return;
+        DECKS[i] = DECKS[j]; DECKS[j] = d; saveDecks(); render(true); break;
+      case "deck-del":
+        if (!armed(b)) return;
+        DECKS.splice(DECKS.indexOf(d), 1);
+        ["status", "notes", "tokens"].forEach(function (k) { delete state[k][d.id]; });
+        dlg.close(); save(); saveDecks(); location.hash = "inicio"; render(); break;
+      case "add-change": dlgChange(d, null, { group: b.dataset.group }); break;
+      case "edit-change": { var it = changeFor(d, name); var g = d.changes.filter(function (x) { return x.items.indexOf(it) >= 0; })[0];
+        dlgChange(d, { n: it.in, s: it.is, usd: it.usd, g: it.ig }, { edit: it, group: g && g.g }); break; }
+      case "del-change": if (!armed(b)) return; removeChange(d, name); save(); saveDecks(); render(true); break;
+      case "add-card": dlgAddCards(d); break;
+      case "del-card":
+        if (changeFor(d, name)) { flash(name + " es parte de un cambio: quítalo desde la sección de cambios."); return; }
+        if (!armed(b)) return; takeCard(d, name); saveDecks(); render(true); break;
+      case "add-opt": dlgSimple("Agregar posible", d.optional); break;
+      case "add-side": dlgSimple("Agregar al sideboard", d.side); break;
+      case "del-opt": case "del-side": {
+        var L = a === "del-opt" ? d.optional : d.side; if (!armed(b)) return;
+        i = findIn(L, name); if (i >= 0) L.splice(i, 1); saveDecks(); render(true); break; }
+      case "opt-side": case "side-opt": {
+        var A = a === "opt-side" ? d.optional : d.side, B = a === "opt-side" ? d.side : d.optional;
+        i = findIn(A, name); if (i >= 0) B.push(A.splice(i, 1)[0]); saveDecks(); render(true); break; }
+      case "opt-change": case "side-change": {
+        var S = a === "opt-change" ? d.optional : d.side; i = findIn(S, name); if (i < 0) return;
+        var o = S[i];
+        dlgChange(d, { n: o.n, s: o.s, usd: o.usd, g: o.g, why: o.why }, { after: function () { var k = findIn(S, o.n); if (k >= 0) S.splice(k, 1); } }); break; }
+      case "add-token": dlgToken(d); break;
+      case "del-token": if (!armed(b)) return; i = findIn(d.tokens, name); if (i >= 0) d.tokens.splice(i, 1); saveDecks(); render(true); break;
+      case "add-extra": dlgSimple("Agregar a Espontáneo", EXTRA, true, DECKS[0] && DECKS[0].id); break;
+      case "del-extra": if (!armed(b)) return; i = findIn(EXTRA, name); if (i >= 0) EXTRA.splice(i, 1); saveDecks(); render(true); break;
+      case "extra-opt": {
+        i = findIn(EXTRA, name); if (i < 0) return; var x = EXTRA[i], dd = deckById(x.deck);
+        if (!dd) { flash("Ese mazo ya no existe: edita la carta y elige otro."); return; }
+        dd.optional.push({ n: x.n, s: x.s, why: x.why, usd: x.usd, g: x.g }); EXTRA.splice(i, 1); saveDecks(); render(true); break; }
+    }
+  });
+
+  /* ---------- Vistas de invitado (solo lo que falta) ---------- */
+  function guestNeed(d) { return items(d).filter(function (it) { return stOf(d, it) === "need"; }); }
+  function guestRows(d) {
+    var its = guestNeed(d);
+    if (!its.length) return '<li class="empty">No le falta nada.</li>';
+    return its.map(function (it) { return "<li>" + thumb(it.is, "") + '<div class="pname"><b>' + esc(it.in) + "</b><small>" + usd(it.usd) + "</small></div></li>"; }).join("");
+  }
+  function guestCost(d) { return guestNeed(d).reduce(function (a, it) { return a + (it.usd > 0 ? it.usd : 0); }, 0); }
+  function guestHome() {
+    var cards = DECKS.map(function (d) {
+      var n = guestNeed(d).length;
+      return '<a class="deck-card" href="#' + d.id + '"><img src="' + src(d.cs) + '" alt="" width="420" height="585" loading="lazy">' +
+        "<div>" + (d.wish ? '<span class="wish">Mazo por comprar</span>' : "") + "<h3>" + esc(d.title) + '</h3><p class="cmd">' + esc(d.commander) + pips(d.colors) + "</p>" +
+        '<div class="kv"><span><b class="num">' + n + "</b> carta" + (n === 1 ? "" : "s") + ' por conseguir</span><span>Aprox. <b class="num">' + usd(guestCost(d)) + "</b></span></div></div></a>";
+    }).join("");
+    return '<section class="intro"><span class="tape">Archivo de Garrapatero</span><h1>Los mazos</h1><p class="lede">Mis mazos de Commander y las cartas que me faltan para terminarlos. Si tienes alguna para cambiar o vender, avísame.</p><p class="msg" id="cloud-msg" aria-live="polite"></p></section>' +
+      '<section><div class="sec-h"><h2>Mazos</h2><span class="meta">' + DECKS.length + '</span></div><div class="deck-grid" style="margin-top:16px">' + cards + "</div></section>";
+  }
+  function guestDeck(d) {
+    var its = guestNeed(d);
+    return '<section class="deck-head"><div>' + (d.wish ? '<span class="wish">Mazo por comprar</span> ' : "") + '<span class="tape">' + esc(d.sub) + '</span><h1 style="margin-top:12px">' + esc(d.title) + '</h1><p class="lede" style="margin:8px 0 0">' + esc(d.commander) + pips(d.colors) + "</p>" +
+      '<div class="stats"><span class="stat"><b class="num">' + its.length + '</b>por conseguir</span><span class="stat"><b>' + usd(guestCost(d)) + "</b> aprox.</span></div></div>" +
+      '<figure class="art"><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>' +
+      '<section><div class="sec-h"><h2>Lo que falta</h2><span class="meta">' + its.length + '</span></div><ul class="plist" style="margin-top:12px">' + guestRows(d) + "</ul></section>";
+  }
+  function guestPending() {
+    var total = 0;
+    var blocks = DECKS.map(function (d) {
+      var its = guestNeed(d); if (!its.length) return ""; total += guestCost(d);
+      return '<section><div class="sec-h"><h2><a href="#' + d.id + '" style="color:inherit;text-decoration:none">' + esc(d.title) + '</a></h2><span class="meta">' + its.length + ' cartas</span></div><ul class="plist" style="margin-top:12px">' + guestRows(d) + "</ul></section>";
+    }).join("");
+    return '<section class="intro"><span class="tape">Lista de compras</span><h1>Lo que falta</h1><p class="lede">Todas las cartas que me faltan, mazo por mazo. En total, aprox. <b>' + usd(total) + "</b>.</p></section>" + (blocks || '<p class="alert ok">No falta nada.</p>');
+  }
+
+  /* ---------- Vistas de administrador ---------- */
+  function secH(title, meta, buttons) { return '<div class="sec-h"><h2>' + title + '</h2><span class="meta">' + meta + (buttons ? " " + buttons : "") + "</span></div>"; }
+
+  function viewHome() {
+    var cards = DECKS.map(function (d) {
+      var p = progress(d), pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+      return '<a class="deck-card" href="#' + d.id + '"><img src="' + src(d.cs) + '" alt="" width="420" height="585" loading="lazy">' +
+        "<div>" + (d.wish ? '<span class="wish">Mazo por comprar</span>' : "") + "<h3>" + esc(d.title) + '</h3><p class="cmd">' + esc(d.commander) + pips(d.colors) + "</p>" +
+        '<div class="prog" role="img" aria-label="' + pct + '% de los cambios hechos"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="kv"><span><b class="num">' + p.done + "/" + p.total + "</b> cambios en el mazo</span>" +
+        '<span><b class="num">' + p.need + '</b> por conseguir · <b class="num">' + p.have + "</b> por meter</span>" +
+        '<span>Falta comprar <b class="num">' + usd(p.cost) + "</b></span></div></div></a>";
+    }).join("") + (isAdmin ? '<button type="button" class="deck-card add-deck" data-act="new-deck"><span>+</span>Nuevo mazo</button>' : "");
+    var conflicts = sharedCards().filter(function (x) { return copiesOf(x.n) < x.decks.length; });
+    var dupes = [];
+    DECKS.forEach(function (d) { if (d.wish) return; items(d).forEach(function (it) { if (stOf(d, it) === "need") { var o = inOtherDecks(d, it.in); if (o.length) dupes.push({ d: d, it: it, o: o }); } }); });
+    var al = "";
+    if (dupes.length) al += '<div class="alert"><b>' + dupes.length + " carta" + (dupes.length > 1 ? "s" : "") + " por comprar ya las tienes en otro mazo</b> (" + dupes.slice(0, 4).map(function (x) { return esc(x.it.in); }).join(", ") + (dupes.length > 4 ? "…" : "") + '). Decide si las mueves o compras otra copia. <a href="#compartidas">Ver detalle</a></div>';
+    if (conflicts.length) al += '<div class="alert"><b>' + conflicts.length + " carta" + (conflicts.length > 1 ? "s" : "") + ' están en varios mazos</b> y con las copias que marcaste no alcanzan para tenerlos armados a la vez. <a href="#compartidas">Revisar copias</a></div>';
+    if (!al) al = '<div class="alert ok">No hay cartas en conflicto entre mazos.</div>';
+    return '<section class="intro"><span class="tape">Archivo personal</span><h1>Los mazos</h1><p class="lede">Cada mazo con sus cambios, lo que falta comprar y los tokens. Todo lo que marques o agregues se guarda ' + (hasFb ? "en la nube y lo ves igual desde cualquier dispositivo." : "en este navegador.") + '</p><p class="msg" id="cloud-msg" aria-live="polite"></p></section>' +
+      '<section>' + secH("Mazos", DECKS.length + " en el archivo") + '<div class="deck-grid" style="margin-top:16px">' + cards + "</div></section>" +
+      '<section>' + secH("Avisos", "") + '<div class="alerts" style="margin-top:14px">' + al + "</div></section>";
+  }
+
+  function pendingRows(d) {
+    var rows = items(d).filter(function (it) { return stOf(d, it) !== "done"; }).map(function (it) {
+      var o = stOf(d, it) === "need" ? inOtherDecks(d, it.in) : [];
+      var flag = o.length ? '<span class="flag">Ya la tienes en ' + o.map(function (x) { return esc(x.title); }).join(" y ") + "</span>" : "";
+      return "<li>" + thumb(it.is, "") + '<div class="pname"><b>' + esc(it.in) + "</b><small>" + (it.out ? "por " + esc(it.out) : "espacio libre") + " · " + usd(it.usd) + "</small>" + flag + "</div>" + seg(d.id, it.in, stOf(d, it)) + "</li>";
+    });
+    return rows.length ? rows.join("") : '<li class="empty">Todo lo planeado ya está en el mazo.</li>';
+  }
+  function notesBlock(d) {
+    var list = state.notes[d.id] || [];
+    return '<div class="notes"><form class="note-form" data-deck="' + d.id + '"><label class="mono" for="note-' + d.id + '" style="flex-basis:100%;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Pendientes propios</label><input id="note-' + d.id + '" name="t" placeholder="Ej.: comprar fundas, pedir Ghalta a la tienda" autocomplete="off"><button class="btn primary" type="submit">Agregar</button></form>' +
+      '<ul class="nlist">' + list.map(function (n, i) {
+        return '<li class="' + (n.done ? "done" : "") + '"><label class="chk"><input type="checkbox" data-note="' + i + '" data-deck="' + d.id + '"' + (n.done ? " checked" : "") + "></label><span>" + esc(n.t) + '</span><button class="x" type="button" data-del="' + i + '" data-deck="' + d.id + '" aria-label="Borrar">×</button></li>';
+      }).join("") + "</ul></div>";
+  }
+  function listCards(d, list, kind) {
+    if (!list.length) return '<p class="grp-sub">' + (kind === "opt" ? "Cartas que podrían entrar más adelante." : "Cartas que tienes a un lado para este mazo.") + " Vacío por ahora.</p>";
+    return '<div class="tgrid">' + list.map(function (o) {
+      var btns = kind === "opt"
+        ? act("opt-change", da(d, o.n), "Pasar a cambio") + act("opt-side", da(d, o.n), "A sideboard") + act("del-opt", da(d, o.n), "Quitar", "ed danger")
+        : act("side-change", da(d, o.n), "Pasar a cambio") + act("side-opt", da(d, o.n), "A posibles") + act("del-side", da(d, o.n), "Quitar", "ed danger");
+      return '<figure class="tk"><img src="' + src(o.s) + '" alt="' + esc(o.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(o.n) + "</b>" + (o.why ? "<span>" + esc(o.why) + "</span>" : "") + '<span class="price">' + usd(o.usd) + "</span>" + (isAdmin ? '<span class="edrow">' + btns + "</span>" : "") + "</figcaption></figure>";
+    }).join("") + "</div>";
+  }
+
+  function viewDeck(d) {
+    var p = progress(d);
+    var head = '<section class="deck-head"><div>' + (d.wish ? '<span class="wish">Mazo por comprar' + (d.wishValue ? " · cartas sueltas " + usd(d.wishValue) : "") + "</span> " : "") + '<span class="tape">' + esc(d.sub || "Commander") + '</span><h1 style="margin-top:12px">' + esc(d.title) + '</h1><p class="lede" style="margin:8px 0 0">' + esc(d.commander) + pips(d.colors) + "</p>" +
+      '<div class="stats"><span class="stat"><b class="num">' + p.total + '</b>cambios</span><span class="stat"><b class="num">' + p.done + '</b>en el mazo</span><span class="stat"><b class="num">' + p.have + '</b>por meter</span><span class="stat"><b class="num">' + p.need + '</b>por conseguir</span><span class="stat"><b>' + usd(p.cost) + "</b> por comprar</span></div>" +
+      '<ul class="how">' + d.how.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ul>" +
+      '<p class="msg" id="cloud-msg" aria-live="polite"></p>' + (isAdmin ? '<div class="row" style="margin-top:12px">' + act("edit-deck", da(d), "Editar mazo", "btn") + act("add-change", da(d), "+ Agregar cambio", "btn primary") + "</div>" : "") + "</div>" +
+      '<figure class="art"><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>';
+    var pend = "<section>" + secH("Pendientes", (p.need + p.have) + " por resolver") + '<p class="grp-sub">Marca cada carta cuando la consigas y cuando la metas al mazo.</p><ul class="plist">' + pendingRows(d) + "</ul>" + notesBlock(d) + "</section>";
+    var ch = d.changes.map(function (g) {
+      return "<section>" + secH(esc(g.g), g.items.length + " cambio" + (g.items.length > 1 ? "s" : ""), act("add-change", da(d) + ' data-group="' + esc(g.g) + '"', "+ Cambio")) + '<p class="grp-sub">' + esc(g.d || "") + "</p>" +
+        '<ol class="swaps">' + g.items.map(function (it) {
+          var st = stOf(d, it);
+          var out = it.out ? '<figure class="out"><img src="' + src(it.os) + '" alt="' + esc(it.out) + '" width="420" height="585" loading="lazy"></figure>' : '<div class="free">espacio libre</div>';
+          return '<li class="swap st-' + st + '"><div class="pair"><figure class="in"><img src="' + src(it.is) + '" alt="' + esc(it.in) + '" width="420" height="585" loading="lazy"></figure><div class="arrow" aria-hidden="true"><span>entra</span><span>←</span><span>sale</span></div>' + out + "</div>" +
+            '<div class="txt"><p class="names"><b>' + esc(it.in) + '</b> <span class="by">por</span> <span class="o">' + (it.out ? esc(it.out) : "espacio libre") + '</span></p><p class="why">' + esc(it.why) + '</p><div class="row">' + seg(d.id, it.in, st) + '<span class="price">' + usd(it.usd) + "</span></div>" +
+            (isAdmin ? '<div class="edrow">' + act("edit-change", da(d, it.in), "Editar") + act("del-change", da(d, it.in), "Quitar cambio", "ed danger") + "</div>" : "") + "</div></li>";
+        }).join("") + "</ol></section>";
+    }).join("");
+    if (!d.changes.length) ch = "<section>" + secH("Cambios", "0", act("add-change", da(d), "+ Cambio")) + '<p class="grp-sub">Todavía no hay cambios planeados. Un cambio es una carta que entra y otra que sale.</p></section>';
+    var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];
+    var sharedSet = {}; sharedCards().forEach(function (x) { if (x.decks.indexOf(d) >= 0) sharedSet[x.n] = x.decks.length; });
+    var grid = '<div class="dgroup"><h3>Comandante <span>1</span></h3><div class="mgrid">' + mini(d, { n: d.commander, s: d.cs }, 0, true) + "</div></div>";
+    var count = 1;
+    order.forEach(function (g) {
+      var cs = d.cards.filter(function (c) { return (order.indexOf(c.g) >= 0 ? c.g : "Otros") === g; });
+      if (!cs.length) return;
+      var n = cs.reduce(function (a, c) { return a + (c.q || 1); }, 0); count += n;
+      grid += '<div class="dgroup"><h3>' + g + " <span>" + n + '</span></h3><div class="mgrid">' + cs.map(function (c) { return mini(d, c, sharedSet[c.n]); }).join("") + "</div></div>";
+    });
+    var full = "<section>" + secH("Mazo completo", count + " cartas", act("add-card", da(d), "+ Cartas")) + '<p class="grp-sub">Con todos los cambios aplicados. Etiquetas: <b>Comprar</b> falta conseguirla, <b>Meter</b> ya la tienes pero no está en el mazo, <b>×2</b> también está en otro mazo.</p>' + grid + "</section>";
+    var tk = state.tokens[d.id] || {};
+    var toks = "<section>" + secH("Tokens", "para tener a mano", act("add-token", da(d), "+ Token")) + '<p class="grp-sub">Lo que genera el mazo y cuántos conviene tener.</p><div class="tgrid">' + d.tokens.map(function (t) {
+      return '<figure class="tk"><img src="' + src(t.s) + '" alt="Token ' + esc(t.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(t.n) + (t.pt ? " " + esc(t.pt) : "") + ' <span class="qn">×' + esc(t.q) + "</span></b>" + ((t.from || []).length ? "<span>Lo genera " + esc(t.from.slice(0, 3).join(", ")) + (t.from.length > 3 ? " y más" : "") + "</span>" : "") +
+        '<label class="chk"><input type="checkbox" data-token="' + esc(t.n) + '" data-deck="' + d.id + '"' + (tk[t.n] ? " checked" : "") + "> Ya los tengo</label>" + (isAdmin ? '<span class="edrow">' + act("del-token", da(d, t.n), "Quitar", "ed danger") + "</span>" : "") + "</figcaption></figure>";
+    }).join("") + "</div></section>";
+    var opt = "<section>" + secH("Posibles", d.optional.length + "", act("add-opt", da(d), "+ Posible")) + listCards(d, d.optional, "opt") + "</section>";
+    var side = "<section>" + secH("Sideboard", d.side.length + "", act("add-side", da(d), "+ Sideboard")) + listCards(d, d.side, "side") + "</section>";
+    return head + pend + ch + full + toks + opt + side;
+  }
+  function mini(d, c, shared, isCmd) {
+    var ch = changeFor(d, c.n), b = "";
+    if (ch) { var s = stOf(d, ch); if (s === "need") b = '<span class="badge need">Comprar</span>'; else if (s === "have") b = '<span class="badge have">Meter</span>'; }
+    var sh = shared ? '<span class="badge shared">×' + shared + "</span>" : "";
+    var q = c.q ? '<span class="q">×' + c.q + "</span>" : "";
+    var x = isAdmin && !isCmd ? '<button type="button" class="mini-x" data-act="del-card"' + da(d, c.n) + ' aria-label="Quitar ' + esc(c.n) + '">×</button>' : "";
+    return '<figure class="m"><div class="mi">' + thumb(c.s, esc(c.n)) + b + sh + q + x + "</div><figcaption>" + esc(c.n) + "</figcaption></figure>";
+  }
+
+  function viewPending() {
+    var total = 0;
+    var blocks = DECKS.filter(function (d) { return !d.wish; }).map(function (d) {
+      var its = items(d).filter(function (it) { return stOf(d, it) !== "done"; });
+      var notes = (state.notes[d.id] || []).filter(function (n) { return !n.done; });
+      its.forEach(function (it) { if (stOf(d, it) === "need" && it.usd > 0) total += it.usd; });
+      return '<section><div class="sec-h"><h2><a href="#' + d.id + '" style="color:inherit;text-decoration:none">' + esc(d.title) + '</a></h2><span class="meta">' + its.length + " cartas · " + notes.length + ' notas</span></div><ul class="plist" style="margin-top:12px">' + pendingRows(d) + "</ul>" +
+        (notes.length ? '<ul class="nlist" style="margin-top:8px">' + notes.map(function (n) { return "<li><span>" + esc(n.t) + "</span></li>"; }).join("") + "</ul>" : "") + "</section>";
+    }).join("");
+    return '<section class="intro"><span class="tape">Lista de compras</span><h1>Pendientes</h1><p class="lede">Todo lo que falta, mazo por mazo. Lo que marques aquí se actualiza en la página de cada mazo. Falta comprar en total: <b>' + usd(total) + "</b>.</p></section>" + blocks;
+  }
+
+  function viewShared() {
+    var only = state.onlyConflicts === true;
+    var list = sharedCards();
+    var rows = list.filter(function (x) { return !only || copiesOf(x.n) < x.decks.length; }).map(function (x) {
+      var have = copiesOf(x.n), need = x.decks.length, okk = have >= need;
+      return "<tr><td>" + thumb(x.s, "") + "</td><td>" + esc(x.n) + '</td><td><div class="chips">' + x.decks.map(function (d) { return '<a class="chip" href="#' + d.id + '">' + esc(d.title) + "</a>"; }).join("") + '</div></td><td><label class="sr" for="cp-' + esc(x.s) + '" style="position:absolute;left:-9999px">Copias de ' + esc(x.n) + '</label><input class="copies" id="cp-' + esc(x.s) + '" type="number" min="0" max="9" value="' + have + '" data-copies="' + esc(x.n) + '"></td><td>' + (okk ? '<span class="ok">Alcanza</span>' : '<span class="bad">Te falta' + (need - have > 1 ? "n " : " ") + (need - have) + "</span>") + "</td></tr>";
+    }).join("");
+    var dupes = [];
+    DECKS.forEach(function (d) { if (d.wish) return; items(d).forEach(function (it) { if (stOf(d, it) === "need") { var o = inOtherDecks(d, it.in); if (o.length) dupes.push({ d: d, it: it, o: o }); } }); });
+    var dl = dupes.length ? '<ul class="plist" style="margin-top:12px">' + dupes.map(function (x) {
+      return "<li>" + thumb(x.it.is, "") + '<div class="pname"><b>' + esc(x.it.in) + "</b><small>Por conseguir para " + esc(x.d.title) + '</small><span class="flag">Ya la tienes en ' + x.o.map(function (o) { return esc(o.title); }).join(" y ") + "</span></div>" + seg(x.d.id, x.it.in, "need") + "</li>";
+    }).join("") + "</ul>" : '<p class="alert ok" style="margin-top:12px">Nada de lo que falta comprar está ya en otro mazo.</p>';
+    return '<section class="intro"><span class="tape">Cruce de mazos</span><h1>Cartas compartidas</h1><p class="lede">Cartas que están en más de un mazo. Pon cuántas copias tienes: si son menos que los mazos que la usan, no puedes tenerlos armados al mismo tiempo.</p></section>' +
+      '<section><div class="sec-h"><h2>Antes de comprar</h2><span class="meta">' + dupes.length + '</span></div><p class="grp-sub">Cartas que te faltan en un mazo y que ya tienes en otro: puedes moverlas en vez de comprarlas.</p>' + dl + "</section>" +
+      '<section><div class="sec-h"><h2>En varios mazos</h2><span class="meta">' + list.length + ' cartas</span></div><div class="filter"><label class="chk" style="margin-top:12px"><input type="checkbox" id="only-conf"' + (only ? " checked" : "") + '> Solo las que no alcanzan</label></div><div class="tbl-wrap"><table><thead><tr><th></th><th>Carta</th><th>Mazos</th><th>Copias que tengo</th><th>Estado</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="empty">Ninguna carta en conflicto.</td></tr>') + "</tbody></table></div></section>";
+  }
+
+  function viewBackup() {
+    return '<section class="intro"><span class="tape">Respaldo</span><h1>Guardar y recuperar</h1><p class="lede">Copia de seguridad de los mazos y de tu progreso. Para recuperarla, pégala abajo. También sirve para cargar el respaldo de la versión anterior de la página.</p></section>' +
+      '<section><div class="sec-h"><h2>Exportar</h2></div><label for="exp" style="position:absolute;left:-9999px">Respaldo</label><textarea id="exp" readonly style="margin-top:12px">' + esc(JSON.stringify({ v: 2, state: state, mazos: DB })) + '</textarea><div class="row" style="margin-top:8px"><button class="btn primary" id="copy" type="button">Copiar respaldo</button><span class="msg" id="copy-msg" aria-live="polite"></span></div></section>' +
+      '<section><div class="sec-h"><h2>Importar</h2></div><label for="imp" style="position:absolute;left:-9999px">Pegar respaldo</label><textarea id="imp" placeholder="Pega aquí tu respaldo" style="margin-top:12px"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" id="load" type="button">Cargar respaldo</button><button class="btn" id="reset" type="button">Borrar todo mi progreso</button><span class="msg" id="imp-msg" aria-live="polite"></span></div></section>';
+  }
+
+  function viewExtra() {
+    var total = 0, got = 0;
+    var cards = EXTRA.map(function (x) {
+      var d = deckById(x.deck), ok = !!state.extra[x.n];
+      if (ok) got++; else if (x.usd > 0) total += x.usd;
+      return '<figure class="tk' + (ok ? " got" : "") + '"><img src="' + src(x.s) + '" alt="' + esc(x.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(x.n) + "</b><span>Para " + (d ? '<a href="#' + x.deck + '">' + esc(d.title) + "</a>" : "algún mazo") + ". " + esc(x.why || "") + '</span><span class="price">' + usd(x.usd) + '</span><label class="chk"><input type="checkbox" data-extra="' + esc(x.n) + '"' + (ok ? " checked" : "") + "> La conseguí</label>" +
+        (isAdmin ? '<span class="edrow">' + act("extra-opt", ' data-card="' + esc(x.n) + '"', "Pasar a posibles del mazo") + act("del-extra", ' data-card="' + esc(x.n) + '"', "Quitar", "ed danger") + "</span>" : "") + "</figcaption></figure>";
+    }).join("");
+    var head = '<section class="intro"><span class="tape">Lista del vendedor</span><h1>Espontáneo</h1><p class="lede">' + (EXTRA.length ? "Cartas sueltas que podrían servir. Todavía no están en ningún mazo: cuando consigas una, decides qué sale. Llevas <b>" + got + " de " + EXTRA.length + "</b>; el resto suma <b>" + usd(total) + "</b>." : "Vacío por ahora. Aquí van las cartas sueltas que podrían servir, antes de decidir a qué mazo van.") + "</p>" + (isAdmin ? '<div class="row">' + act("add-extra", "", "+ Agregar carta", "btn primary") + "</div>" : "") + "</section>";
+    return head + (EXTRA.length ? '<section><div class="tgrid">' + cards + "</div></section>" : "");
+  }
+
+  /* ---------- Router ---------- */
+  var current = "inicio", armedReset = false;
+  function views() {
+    var dv = DECKS.map(function (d) { return { id: d.id, label: d.title }; });
+    return isAdmin
+      ? [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Pendientes" }, { id: "espontaneo", label: "Espontáneo" }, { id: "compartidas", label: "Compartidas" }, { id: "respaldo", label: "Respaldo" }])
+      : [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Lo que falta" }]);
+  }
+  function render(keepScroll) {
+    var VIEWS = views();
+    var h = (location.hash || "").replace("#", "") || "inicio";
+    if (!VIEWS.some(function (v) { return v.id === h; })) h = "inicio";
+    var changed = h !== current; current = h;
+    nav.innerHTML = VIEWS.map(function (v) { return '<a href="#' + v.id + '"' + (v.id === h ? ' aria-current="page"' : "") + ">" + esc(v.label) + "</a>"; }).join("");
+    var d = deckById(h), y = window.scrollY;
+    if (!isAdmin) app.innerHTML = d ? guestDeck(d) : h === "pendientes" ? guestPending() : guestHome();
+    else app.innerHTML = d ? viewDeck(d) : h === "pendientes" ? viewPending() : h === "espontaneo" ? viewExtra() : h === "compartidas" ? viewShared() : h === "respaldo" ? viewBackup() : viewHome();
+    document.title = (d ? d.title + " · " : h !== "inicio" ? VIEWS.filter(function (v) { return v.id === h; })[0].label + " · " : "") + "Garrapatero Decks";
+    if (keepScroll && !changed) window.scrollTo(0, y); else if (changed) window.scrollTo(0, 0);
+    if (pendingMsg) { var n = document.getElementById("cloud-msg"); if (n) { n.textContent = pendingMsg; pendingMsg = ""; } }
+  }
+
+  /* ---------- Eventos de progreso ---------- */
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || !isAdmin || b.dataset.act) return;
+    if (b.dataset.st && b.dataset.deck) { setSt(deckById(b.dataset.deck), b.dataset.card, b.dataset.st); render(true); return; }
+    if (b.dataset.del != null) { var l = state.notes[b.dataset.deck] || []; l.splice(+b.dataset.del, 1); state.notes[b.dataset.deck] = l; save(); render(true); return; }
+    if (b.id === "copy") {
+      var t = document.getElementById("exp"), m = document.getElementById("copy-msg");
+      var fallback = function () { t.focus(); t.select(); m.textContent = "Texto seleccionado: cópialo con Ctrl+C o mantén presionado."; };
+      try { navigator.clipboard.writeText(t.value).then(function () { m.textContent = "Copiado."; }, fallback); } catch (err) { fallback(); }
+      return;
+    }
+    if (b.id === "load") {
+      var msg = document.getElementById("imp-msg");
+      try {
+        var p = JSON.parse(document.getElementById("imp").value); if (!p || typeof p !== "object") throw 0;
+        if (p.v === 2) { state = Object.assign(blank(), p.state || {}); setDB(p.mazos); saveDecks(); }
+        else state = Object.assign(blank(), p);
+        save(); render(); document.getElementById("imp-msg").textContent = "Respaldo cargado.";
+      } catch (err) { msg.textContent = "Ese texto no es un respaldo válido. Copia el texto completo de Exportar."; msg.style.color = "var(--oxblood)"; }
+      return;
+    }
+    if (b.id === "reset") {
+      if (!armedReset) { armedReset = true; b.textContent = "Toca otra vez para confirmar"; setTimeout(function () { armedReset = false; if (b.isConnected) b.textContent = "Borrar todo mi progreso"; }, 4000); return; }
+      armedReset = false; state = blank(); save(); render(); document.getElementById("imp-msg").textContent = "Progreso borrado.";
+    }
+  });
+  app.addEventListener("change", function (e) {
+    var t = e.target;
+    if (!isAdmin) return;
+    if (t.dataset.extra) { state.extra[t.dataset.extra] = t.checked; save(); render(true); return; }
+    if (t.dataset.token) { var o = state.tokens[t.dataset.deck] = state.tokens[t.dataset.deck] || {}; o[t.dataset.token] = t.checked; save(); return; }
+    if (t.dataset.note != null) { var l = state.notes[t.dataset.deck] || []; if (l[+t.dataset.note]) l[+t.dataset.note].done = t.checked; save(); render(true); return; }
+    if (t.dataset.copies) { var v = Math.max(0, Math.min(9, parseInt(t.value, 10) || 0)); state.copies[t.dataset.copies] = v; save(); render(true); return; }
+    if (t.id === "only-conf") { state.onlyConflicts = t.checked; save(); render(true); }
+  });
+  app.addEventListener("submit", function (e) {
+    var f = e.target.closest("form.note-form"); if (!f || !isAdmin) return;
+    e.preventDefault();
+    var v = (f.elements.t.value || "").trim(); if (!v) return;
+    (state.notes[f.dataset.deck] = state.notes[f.dataset.deck] || []).push({ t: v, done: false }); save(); render(true);
+    var inp = document.getElementById("note-" + f.dataset.deck); if (inp) inp.focus();
+  });
+  window.addEventListener("hashchange", function () { render(); });
+  authBar();
+  render();
+  if (hasFb) initFirebase();
+})();

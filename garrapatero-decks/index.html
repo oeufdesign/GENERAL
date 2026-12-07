@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garrapatero Decks</title>
+<meta name="description" content="Archivo de mazos de Commander de Garrapatero: cambios, pendientes y cartas compartidas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <a class="wordmark" href="#inicio">
+      <span class="wm-top">Garrapatero</span>
+      <span class="wm-bot">Decks</span>
+    </a>
+    <p class="mast-note">Archivo de mazos · Commander</p>
+    <div class="auth" id="auth"></div>
+  </div>
+  <nav class="nav" id="nav" aria-label="Secciones"></nav>
+</header>
+<main id="app" class="page" tabindex="-1"></main>
+<footer class="foot-note">
+    <p>Imágenes de cartas: Scryfall · Precios de referencia en USD (edición más barata).</p>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="data/decks.js"></script>
+<script src="data/sprites.js"></script>
+<script src="data/espontaneo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
