@@ -8,8 +8,8 @@ Página estática (HTML + JS sin framework ni build) para llevar mis mazos de Ma
   (repo `oeufdesign/GENERAL`, carpeta `garrapatero-decks/`).
 - Datos en Firebase (proyecto `garrapaterodecks`): login con Google + Firestore.
 - Roles (en `firebase-config.js` y `firestore.rules`, deben coincidir):
-  - **Dueño** `oeufdesign@gmail.com`: edita todo, borra mazos, ve y restaura el Historial.
-  - **Editores** (`editors`, hoy `stoodtahoma@gmail.com`): editan mazos y progreso; no borran mazos ni ven el Historial.
+  - **Dueño** `oeufdesign@gmail.com`: edita todo, borra mazos, y es el único con Respaldo e Historial.
+  - **Editores** (`editors`, hoy `studtahoma@gmail.com`): editan mazos y progreso; no borran mazos ni ven Respaldo ni Historial. `labels` en firebase-config.js define cómo aparece cada quien al iniciar sesión.
   - Cualquier otra persona: solo lectura (por mazo, "Lo que falta" + "Mazo completo").
 
 ## Archivos

@@ -10,7 +10,7 @@ service cloud.firestore {
     }
     // Editores: pueden cambiar mazos y progreso. Para agregar uno, súmalo a esta lista y a firebase-config.js.
     function isEditor() {
-      return signedIn() && request.auth.token.email in ["oeufdesign@gmail.com", "stoodtahoma@gmail.com"];
+      return signedIn() && request.auth.token.email in ["oeufdesign@gmail.com", "studtahoma@gmail.com"];
     }
     function validBlob() {
       return request.resource.data.data is string && request.resource.data.data.size() < 900000;

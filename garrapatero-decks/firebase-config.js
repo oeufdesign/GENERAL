@@ -1,8 +1,14 @@
 /* Configuración de Firebase del proyecto garrapaterodecks.
    Estos datos pueden ser públicos: lo que protege la base son las reglas de Firestore (firestore.rules).
-   Solo adminEmail puede editar. */
+   adminEmail: el dueño (edita todo, borra mazos, Respaldo e Historial).
+   editors: pueden editar mazos y progreso. Si agregas o quitas uno aquí, cámbialo también en firestore.rules y publícalas. */
 window.GP_FIREBASE = {
   adminEmail: "oeufdesign@gmail.com",
+  editors: ["studtahoma@gmail.com"],
+  // Cómo aparece cada quien arriba al iniciar sesión (opcional). Sin etiqueta: "Admin" o "Editor".
+  labels: {
+    "studtahoma@gmail.com": "Amigo Gay de Migue \"Ochota\""
+  },
   config: {
     apiKey: "AIzaSyCkpPkaukX2mNpHKP-0yL7cvpjHo02dTE0",
     authDomain: "garrapaterodecks.firebaseapp.com",

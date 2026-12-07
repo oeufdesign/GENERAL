@@ -108,11 +108,17 @@
   var pendingMsg = "";
   function flash(t) { var n = document.getElementById("cloud-msg"); if (n) n.textContent = t; else pendingMsg = t; }
   function wubrg(s) { s = String(s || "").toUpperCase(); return "WUBRG".split("").filter(function (c) { return s.indexOf(c) >= 0; }).join(""); }
+  // Etiqueta de sesión: la de firebase-config.js (labels) si existe; si no, según el rol
+  function roleLabel() {
+    var em = user && user.email ? user.email.toLowerCase() : "", L = CFG.labels || {};
+    for (var k in L) if (k.toLowerCase() === em) return L[k];
+    return isOwner ? "Admin" : isAdmin ? "Editor" : "Solo lectura";
+  }
   function authBar() {
     var el = document.getElementById("auth"); if (!el) return;
     if (!hasFb) { el.innerHTML = '<span class="sync">Modo local</span>'; return; }
     if (!user) { el.innerHTML = '<button class="btn" type="button" id="login">Entrar con Google</button>'; return; }
-    el.innerHTML = '<span class="who">' + (isOwner ? "Admin · " : isAdmin ? "Editor · " : "Solo lectura · ") + esc(user.email) + "</span>" + (isAdmin ? '<span class="sync" id="sync">Sincronizado</span>' : "") + '<button class="btn" type="button" id="logout">Salir</button>';
+    el.innerHTML = '<span class="who">' + esc(roleLabel()) + " · " + esc(user.email) + "</span>" + (isAdmin ? '<span class="sync" id="sync">Sincronizado</span>' : "") + '<button class="btn" type="button" id="logout">Salir</button>';
   }
   function initFirebase() {
     firebase.initializeApp(CFG.config);
@@ -789,7 +795,7 @@
   function views() {
     var dv = DECKS.map(function (d) { return { id: d.id, label: d.title }; });
     return isAdmin
-      ? [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Pendientes" }, { id: "espontaneo", label: "Espontáneo" }, { id: "compartidas", label: "Compartidas" }, { id: "respaldo", label: "Respaldo" }], isOwner && hasFb ? [{ id: "historial", label: "Historial" }] : [])
+      ? [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Pendientes" }, { id: "espontaneo", label: "Espontáneo" }, { id: "compartidas", label: "Compartidas" }, ].concat(isOwner ? [{ id: "respaldo", label: "Respaldo" }] : []), isOwner && hasFb ? [{ id: "historial", label: "Historial" }] : [])
       : [{ id: "inicio", label: "Inicio" }].concat(dv, [{ id: "pendientes", label: "Lo que falta" }]);
   }
   function render(keepScroll) {
@@ -812,6 +818,7 @@
     if (!b || !isAdmin || b.dataset.act) return;
     if (b.dataset.st && b.dataset.deck) { setSt(deckById(b.dataset.deck), b.dataset.card, b.dataset.st); render(true); return; }
     if (b.dataset.del != null) { var l = state.notes[b.dataset.deck] || []; l.splice(+b.dataset.del, 1); state.notes[b.dataset.deck] = l; save(); render(true); return; }
+    if ((b.id === "copy" || b.id === "load" || b.id === "reset") && !isOwner) return;
     if (b.id === "copy") {
       var t = document.getElementById("exp"), m = document.getElementById("copy-msg");
       var fallback = function () { t.focus(); t.select(); m.textContent = "Texto seleccionado: cópialo con Ctrl+C o mantén presionado."; };
