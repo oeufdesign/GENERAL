@@ -38,4 +38,6 @@ Sin configurar Firebase la página ya funciona, en modo local (como el artifact)
 - Posibles y sideboard se pueden pasar a cambio o moverse entre sí. Espontáneo se puede pasar a los posibles de un mazo.
 - Las cartas nuevas usan la imagen de Scryfall de la impresión que elijas; el precio es el de la impresión más barata.
 
+Cada vez que subas cambios de código, sube el número de `?v=` en index.html (ej. 20261207b → 20261208a) para que los navegadores no usen la versión vieja guardada.
+
 Si cambias código (commit), los datos no se tocan: viven en Firestore. Las reglas no cambian: cubren los dos documentos.
