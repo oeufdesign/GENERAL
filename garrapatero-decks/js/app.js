@@ -104,6 +104,64 @@
     // Primera vez: sube los mazos de data/decks.js a Firestore
     if (hasFb && isAdmin && decksStatus === "missing") { decksStatus = "ok"; push(decksRef, DB); }
   }
+  /* ---------- Cambios de Claude (data/cambios.js) ----------
+     Claude escribe lotes en data/cambios.js; al abrir la app con sesión de dueño o editor
+     se aplican una sola vez a Firestore. Los ids aplicados quedan en DB.aplicados. */
+  var LOTES = window.GP_CAMBIOS || [], stateLoaded = !hasFb, applying = false;
+  function pendingLotes() {
+    var done = DB.aplicados || [];
+    return LOTES.filter(function (l) { return l && l.id && done.indexOf(l.id) < 0; });
+  }
+  function applyPending() {
+    if (applying || !LOTES.length || !(isAdmin && decksStatus === "ok" && stateLoaded)) return;
+    var lotes = pendingLotes(); if (!lotes.length) return;
+    applying = true; setSync("Aplicando cambios de Claude…");
+    // 1) Busca en Scryfall todas las cartas que entran (antes de tocar los datos)
+    var names = {};
+    lotes.forEach(function (l) { (l.ops || []).forEach(function (o) { if (o.op === "cambio" && o.entra) names[o.entra] = 1; }); });
+    var info = {}, p = Promise.resolve();
+    Object.keys(names).forEach(function (n) {
+      p = p.then(function () {
+        return sf("cards/named?exact=" + encodeURIComponent(n)).then(function (c) { info[n] = fromCard(c); }, function () {})
+          .then(function () { return new Promise(function (r) { setTimeout(r, 100); }); });
+      });
+    });
+    p.then(function () {
+      // 2) Aplica cada lote completo o no lo aplica (sobre los datos más recientes)
+      var ok = [], bad = [];
+      lotes.forEach(function (l) {
+        var probs = [];
+        (l.ops || []).forEach(function (o) {
+          var d = deckById(o.deck);
+          if (!d) { probs.push("no existe el mazo " + o.deck); return; }
+          if (o.op === "cambio") {
+            if (!info[o.entra]) probs.push(o.entra + ": no la encontré en Scryfall");
+            if (changeFor(d, o.entra)) probs.push(o.entra + ": ya tiene un cambio en " + d.title);
+            if (o.sale && !d.cards.some(function (c) { return c.n === o.sale; })) probs.push(o.sale + ": no está en " + d.title);
+          } else if (o.op === "quitar") {
+            if (!changeFor(d, o.carta)) probs.push(o.carta + ": no hay cambio en " + d.title);
+          } else if (o.op === "estado") {
+            if (!STATUS[o.estado]) probs.push(o.carta + ": estado inválido");
+          } else probs.push("operación desconocida: " + o.op);
+        });
+        if (probs.length) { bad.push(l.id + " (" + probs.join("; ") + ")"); return; }
+        (l.ops || []).forEach(function (o) {
+          var d = deckById(o.deck);
+          if (o.op === "cambio") {
+            var r = info[o.entra]; regImg(r);
+            var outCard = o.sale ? d.cards.filter(function (c) { return c.n === o.sale; })[0] : null;
+            addChange(d, { in: r.n, is: r.s, out: o.sale || null, os: outCard ? outCard.s : null, why: o.porque || "", usd: r.usd, st: o.estado || "need", ig: r.g || "Otros" }, o.grupo || "Cambios de Claude");
+          } else if (o.op === "quitar") removeChange(d, o.carta);
+          else if (o.op === "estado") (state.status[d.id] = state.status[d.id] || {})[o.carta] = o.estado;
+        });
+        (DB.aplicados = DB.aplicados || []).push(l.id); ok.push(l.id);
+      });
+      applying = false;
+      if (ok.length) { save(); saveDecks(); }
+      flash((ok.length ? "Cambios de Claude aplicados: " + ok.join(", ") + ". " : "") + (bad.length ? "No se aplicaron (revisa data/cambios.js): " + bad.join(" · ") : ""));
+      render(true);
+    });
+  }
   function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
   var pendingMsg = "";
   function flash(t) { var n = document.getElementById("cloud-msg"); if (n) n.textContent = t; else pendingMsg = t; }
@@ -130,20 +188,21 @@
     stateRef.onSnapshot(function (snap) {
       if (snap.metadata.hasPendingWrites) return;
       if (snap.exists) { lastRemote.estado = snap.data().data; try { state = Object.assign(blank(), JSON.parse(snap.data().data || "{}")); cache(); } catch (e) {} }
-      render(true);
+      stateLoaded = true;
+      render(true); applyPending();
     }, onErr);
     decksRef.onSnapshot(function (snap) {
       if (snap.metadata.hasPendingWrites) return;
       if (snap.exists) { lastRemote.mazos = snap.data().data; try { setDB(JSON.parse(snap.data().data)); cacheDB(); decksStatus = "ok"; } catch (e) {} }
       else { decksStatus = "missing"; setDB(clone(SEED)); maybeSeed(); }
-      render(true);
+      render(true); applyPending();
     }, onErr);
     firebase.auth().onAuthStateChanged(function (u) {
       user = u;
       var em = u && u.email ? u.email.toLowerCase() : "";
       isOwner = !!em && em === ADMIN;
       isAdmin = !!em && EDITORS.indexOf(em) >= 0;
-      authBar(); maybeSeed(); render(true);
+      authBar(); maybeSeed(); render(true); applyPending();
     });
     document.getElementById("auth").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;

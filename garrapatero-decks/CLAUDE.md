@@ -19,6 +19,7 @@ Página estática (HTML + JS sin framework ni build) para llevar mis mazos de Ma
 - `css/auth.css` — sesión, botones de edición, diálogos, buscador, visor de carta grande.
 - `firebase-config.js` — config pública de Firebase + `adminEmail`. No es secreta; la seguridad está en las reglas.
 - `firestore.rules` — copia de las reglas publicadas en Firebase (lectura pública, escritura solo del admin).
+- `data/cambios.js` — lotes de cambios que escribe Claude; la app los aplica a Firestore (ver abajo).
 - `data/decks.js` — **solo semilla**: los mazos iniciales. Después de la primera carga, los mazos viven en Firestore y se editan desde la página. Cambiar este archivo NO cambia los mazos publicados.
 - `data/sprites.js` + `img/sp/*.jpg` — hojas de miniaturas de las cartas originales.
 - `img/n/*.jpg` — imágenes de cartas originales (420×585). Las cartas nuevas usan URLs de Scryfall guardadas en Firestore.
@@ -33,6 +34,14 @@ Página estática (HTML + JS sin framework ni build) para llevar mis mazos de Ma
 - `garrapatero_historial/{auto}` → `{ doc: "mazos"|"estado", data, by, at }`: copia de cómo estaba un documento **antes** de que alguien lo cambiara (máx. una cada 10 min por documento y sesión). Solo el dueño la lee; nadie la edita ni la borra. La pestaña Historial (solo dueño) permite filtrar por usuario y restaurar.
 - Cada guardado escribe también `by` (correo de quien guardó) en el documento.
 - Límite de las reglas: cada documento < 900.000 caracteres.
+
+## Cambiar mazos desde Claude (`data/cambios.js`)
+Los mazos viven en Firestore, así que Claude **no** los cambia editando `data/decks.js`. Para meter, sacar o marcar cartas:
+1. Agrega un **lote nuevo** al final de `window.GP_CAMBIOS` en `data/cambios.js`, con un `id` nuevo (ej. `2026-12-09-riku`). Nunca edites ni reutilices un lote ya aplicado.
+2. Operaciones: `{op:"cambio", deck, entra, sale, grupo, porque, estado}` (estado `need|have|done`), `{op:"quitar", deck, carta}` y `{op:"estado", deck, carta, estado}`. `deck` es el id del mazo; los nombres de carta van en inglés, exactos como en Scryfall; `sale` debe existir en el mazo.
+3. Sube el `?v=` en `index.html` y yo hago commit. Al abrir la app con sesión de dueño o editor, `applyPending()` en `js/app.js` busca las cartas en Scryfall y aplica cada lote **una sola vez** (los ids quedan en `aplicados` dentro de `garrapatero/mazos`), con copia en el Historial.
+4. Si algo de un lote no cuadra, ese lote entero no se aplica y la app muestra el motivo.
+5. Antes de escribir un lote, revisa la lista actual del mazo (lectura pública de `garrapatero/mazos`, o pídemela) y avísame qué sale antes de proponerlo.
 
 ## Reglas al hacer cambios
 1. Edita directamente los archivos de esta carpeta. No me pidas que copie y pegue código.
