@@ -418,14 +418,24 @@
   }
   function wireGroup(f) { var s = f.elements.grp; s.onchange = function () { f.elements.grpn.hidden = s.value !== "__new"; }; }
   function readGroup(f) { return f.elements.grp.value === "__new" ? (f.elements.grpn.value.trim() || "Cambios") : f.elements.grp.value; }
+  // "Sale": escribe y aparecen sugerencias con las cartas del mazo
   function outSelect(d, exclude, cur) {
-    var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];
-    var h = '<select name="out"><option value="">Espacio libre (no sale nada)</option>';
-    order.forEach(function (g) {
-      var cs = d.cards.filter(function (c) { return c.g === g && c.n !== exclude; });
-      if (cs.length) h += '<optgroup label="' + g + '">' + cs.map(function (c) { return '<option value="' + esc(c.n) + '"' + (c.n === cur ? " selected" : "") + ">" + esc(c.n) + (c.q ? " (×" + c.q + ")" : "") + "</option>"; }).join("") + "</optgroup>";
-    });
-    return h + "</select>";
+    return '<div class="out-pk"><input name="out" type="search" autocomplete="off" placeholder="Escribe la carta que sale (vacío = espacio libre)" value="' + esc(cur || "") + '"><ul class="pk-sug"></ul></div>';
+  }
+  function wireOut(f, d, exclude) {
+    var q = f.elements.out, sug = f.querySelector(".out-pk .pk-sug");
+    function norm(x) { return slug(x).replace(/-/g, " "); }
+    function show() {
+      var v = norm(q.value.trim());
+      if (!v) { sug.innerHTML = ""; return; }
+      var seen = {}, list = d.cards.filter(function (c) { if (c.n === exclude || seen[c.n]) return false; seen[c.n] = 1; return norm(c.n).indexOf(v) >= 0; })
+        .sort(function (a, b) { return (norm(a.n).indexOf(v) === 0 ? 0 : 1) - (norm(b.n).indexOf(v) === 0 ? 0 : 1) || a.n.localeCompare(b.n); });
+      sug.innerHTML = list.slice(0, 8).map(function (c) { return '<li><button type="button" data-n="' + esc(c.n) + '">' + esc(c.n) + (c.q ? " (×" + c.q + ")" : "") + ' <small>' + esc(c.g) + "</small></button></li>"; }).join("");
+    }
+    q.addEventListener("input", show);
+    q.addEventListener("focus", show);
+    q.addEventListener("keydown", function (e) { if (e.key === "Enter") { var b = sug.querySelector("button"); if (b) { e.preventDefault(); b.click(); } } });
+    sug.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; q.value = b.dataset.n; sug.innerHTML = ""; });
   }
 
   // Cambio: entra una carta (buscada o ya elegida) y sale otra del mazo
@@ -439,7 +449,12 @@
       (editing ? "" : fld("Estado", '<select name="st"><option value="need">Por conseguir</option><option value="have">Ya la tengo</option><option value="done">Ya está en el mazo</option></select>'));
     var f = openDlg(editing ? "Editar cambio" : "Nuevo cambio", body, function (f) {
       if (!pick) return "Busca y elige la carta que entra.";
-      var group = readGroup(f), outName = f.elements.out.value;
+      var group = readGroup(f), outName = f.elements.out.value.trim();
+      if (outName && !(editing && outName === editing.out)) {
+        var exact = d.cards.filter(function (c) { return c.n.toLowerCase() === outName.toLowerCase(); })[0];
+        if (!exact) return "La carta que sale no está en el mazo. Elígela de las sugerencias.";
+        outName = exact.n;
+      }
       var outCard = outName ? d.cards.filter(function (c) { return c.n === outName; })[0] : null;
       var st = editing ? stOf(d, editing) : f.elements.st.value;
       if (editing) removeChange(d, editing.in);
@@ -450,7 +465,7 @@
       if (opts.after) opts.after();
       save(); saveDecks(); render(true);
     }, editing ? "Guardar" : "Agregar cambio");
-    wireGroup(f);
+    wireGroup(f); wireOut(f, d, pre && pre.n);
     if (!pre) mountPicker(f.querySelector(".pk"), "card", function (r) { pick = r; });
     else if (!pre.g || pre.g === "Otros") {
       sf("cards/named?exact=" + encodeURIComponent(pre.n)).then(function (c) { pick.g = groupOf(c.type_line); }).catch(function () {});
@@ -529,6 +544,16 @@
   }
 
   /* ---------- Visor de carta grande ---------- */
+  // Si una imagen local no existe (cartas que salen, cartas nuevas), la trae de Scryfall por nombre
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || img.dataset.fb) return;
+    var host = img.closest("[data-zn]"), n = (host && host.dataset.zn) || img.getAttribute("alt") || "";
+    n = n.replace(/^Token /, "");
+    if (!n) return;
+    img.dataset.fb = "1";
+    img.src = "https://api.scryfall.com/cards/named?format=image&version=normal&exact=" + encodeURIComponent(n);
+  }, true);
   var zoomDlg = document.createElement("dialog"); zoomDlg.className = "zoom"; document.body.appendChild(zoomDlg);
   var zoomList = [], zoomI = 0;
   function showZoom(i) {

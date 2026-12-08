@@ -75,3 +75,5 @@ dialog.zoom::backdrop{background:rgba(23,20,15,.86)}
 .h-filters{gap:14px;margin:14px 0 4px}
 .h-filters .fld{margin:0;min-width:220px}
 .h-tbl tr.h-day td{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--sepia);background:var(--paper-2);padding-top:10px}
+
+.pk-sug button small{color:var(--muted);font-size:.82em;margin-left:6px}
