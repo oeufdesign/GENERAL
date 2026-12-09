@@ -382,5 +382,178 @@ window.GP_CAMBIOS = [
         "porque": "Devuelve un permanente rival, o con overload todo lo de tus rivales. Muy cara."
       }
     ]
+  },
+  {
+    "id": "2026-12-09-mr-house",
+    "nota": "Reemplaza el mazo de ranas por Mr. House (por comprar)",
+    "ops": [
+      {
+        "op": "mazo",
+        "deck": "mr-house",
+        "reemplaza": "ranas",
+        "title": "Robots de Mr. House",
+        "sub": "Por comprar · dados, robots y tesoros",
+        "commander": "Mr. House, President and CEO",
+        "colors": "RWB",
+        "wish": true,
+        "wishValue": 61,
+        "how": [
+          "Cada vez que sacas 4 o más en un dado, Mr. House crea un robot 3/3 artefacto; con 6 o más, también un tesoro.",
+          "Su habilidad ({4}, tap) tira un dado extra por cada maná de tesoro que gastes: el motor es tesoros → más dados → más robots.",
+          "Los robots son artefactos: Steel Overseer, Jor Kadeen, Losheel y Reckless Fireweaver los aprovechan. Organic Extinction limpia la mesa y tus robots sobreviven."
+        ],
+        "lista": "Wyll, Blade of Frontiers\nLightfoot Rogue\nMirkwood Bats\nChaos Dragon\nAcademy Manufactor\nBrazen Dwarf\nIron Mastiff\nChaos Channeler\nLosheel, Clockwork Scholar\nReckless Fireweaver\nSecuritron Squadron\nVihaan, Goldwaker\nSteel Overseer\nRuin Grinder\nAlibou, Ancient Witness\nDarksteel Juggernaut\nTeshar, Ancestor's Apostle\nJor Kadeen, the Prevailer\nPia and Kiran Nalaar\nPlundering Barbarian\nHoarding Ogre\nPatron of the Arts\nNothic\nJan Jansen, Chaos Crafter\nClay Golem\nNadier's Nightblade\nContraband Livestock\nWyll's Reversal\nDeadly Dispute\nRevivify\nSix-Sided Die\nFarideh's Fireball\nBerserker's Frenzy\nCrackling Doom\nFake Your Own Death\nChaos Warp\nCritical Hit\nDispatch\nRootborn Defenses\nMyrkul's Edict\nDanse Macabre\nAttempted Murder\nCircuits Act\nRecruitment Drive\nSlight Malfunction\nHour of Reckoning\nAustere Command\nCathartic Reunion\nOrganic Extinction\nThunderwave\nTreasure Chest\nIdol of Oblivion\nStrength-Testing Hammer\nSol Ring\nWand of Wonder\nCommander's Sphere\nSeer's Lantern\nArcane Signet\nGolem Foundry\nBarbarian Class\nNight Shift of the Living Dead\nIntangible Virtue\nPriority Boarding\nCommand Tower\nTreasure Vault\nNomad Outpost\nTemple of Triumph\nRugged Prairie\nFurycalm Snarl\nForeboding Ruins\nTainted Peak\nDesolate Mire\nFetid Heath\nIsolated Chapel\nTainted Field\nTerramorphic Expanse\nTemple of the False God\nExotic Orchard\nMyriad Landscape\n7 Mountain\n7 Plains\n6 Swamp"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-09-mr-house-cambios",
+    "nota": "Mejoras baratas y bombas para Mr. House",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Professional Face-Breaker",
+        "sale": "Fake Your Own Death",
+        "grupo": "Más tesoros",
+        "porque": "Tesoro cada vez que tus criaturas hacen daño a un jugador; con un tesoro, exilias la de arriba y la puedes jugar.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Pitiless Plunderer",
+        "sale": "Revivify",
+        "grupo": "Más tesoros",
+        "porque": "Tesoro cada vez que muere otra criatura tuya: los robots que cambias o pierdes se vuelven combustible.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Mahadi, Emporium Master",
+        "sale": "Rootborn Defenses",
+        "grupo": "Más tesoros",
+        "porque": "Al final de tu turno, un tesoro por cada criatura que murió. Barato y en tus colores.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Vexing Puzzlebox",
+        "sale": "Seer's Lantern",
+        "grupo": "Más dados",
+        "porque": "Da maná de cualquier color y tira un d20 cada vez; con 100 contadores trae todos los artefactos de tu biblioteca.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Component Pouch",
+        "sale": "Commander's Sphere",
+        "grupo": "Más dados",
+        "porque": "Tira un d20 cada turno y da dos manás de colores distintos.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Delina, Wild Mage",
+        "sale": "Teshar, Ancestor's Apostle",
+        "grupo": "Más dados",
+        "porque": "Tira un d20 al atacar y copia una criatura tuya; con 15+ puede repetir.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Anim Pakal, Thousandth Moon",
+        "sale": "Iron Mastiff",
+        "grupo": "Robo y motor",
+        "porque": "Crea gnomos artefacto al atacar: más artefactos para Steel Overseer y Jor Kadeen. Iron Mastiff te puede pegar a ti.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Skullclamp",
+        "sale": "Darksteel Juggernaut",
+        "grupo": "Robo y motor",
+        "porque": "Robas 2 cada vez que muere la criatura equipada. Con tokens es de lo mejor que hay.",
+        "estado": "need"
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Ancient Copper Dragon",
+        "porque": "La bomba ideal: d20 tesoros cada vez que pega. Muy cara."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Ancient Gold Dragon",
+        "porque": "d20 dragoncitos voladores cada vez que pega."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Ancient Brass Dragon",
+        "porque": "d20 al pegar: reanimas criaturas de cualquier cementerio con ese valor total."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Goldspan Dragon",
+        "porque": "Tesoro al atacar y tus tesoros dan 2 manás: Mr. House tira el doble de dados."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Smothering Tithe",
+        "porque": "Tesoros cada vez que un rival roba y no paga 2. Muy cara."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Wurmcoil Engine",
+        "porque": "Artefacto enorme con vínculo vital que deja dos 3/3 al morir."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Hellkite Tyrant",
+        "porque": "Te quedas con todos los artefactos del rival al que le pega."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Akroma's Will",
+        "porque": "Remate: vuelo, doble daño, indestructible y protección para toda tu mesa de robots."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Teferi's Protection",
+        "porque": "Protección total por un turno contra barridos o ataques. Muy cara."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Reckless Endeavor",
+        "porque": "Barrido con 2d12 que además te da esa cantidad de tesoros."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Revel in Riches",
+        "porque": "Tesoro cada vez que muere una criatura rival; con 10 tesoros, ganas."
+      },
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Brass's Bounty",
+        "porque": "Un tesoro por cada tierra: un turno gigante de Mr. House."
+      }
+    ]
   }
 ];
