@@ -118,7 +118,7 @@
     applying = true; setSync("Aplicando cambios de Claude…");
     // 1) Busca en Scryfall todas las cartas que entran (antes de tocar los datos)
     var names = {};
-    lotes.forEach(function (l) { (l.ops || []).forEach(function (o) { if (o.op === "cambio" && o.entra) names[o.entra] = 1; }); });
+    lotes.forEach(function (l) { (l.ops || []).forEach(function (o) { if (o.op === "cambio" && o.entra) names[o.entra] = 1; if (o.op === "posible" && o.carta) names[o.carta] = 1; }); });
     var mz = {};
     lotes.forEach(function (l) { (l.ops || []).forEach(function (o) { if (o.op === "mazo") { names[o.commander] = 1; mz[o.deck] = o; } }); });
     var info = {}, lists = {}, p = Promise.resolve();
@@ -138,7 +138,8 @@
         var probs = [];
         (l.ops || []).forEach(function (o) {
           if (o.op === "mazo") {
-            if (deckById(o.deck) || RESERVED[o.deck]) probs.push("ya existe un mazo con id " + o.deck);
+            if ((deckById(o.deck) && o.reemplaza !== o.deck) || RESERVED[o.deck]) probs.push("ya existe un mazo con id " + o.deck);
+            if (o.reemplaza && !deckById(o.reemplaza)) probs.push("no existe el mazo a reemplazar " + o.reemplaza);
             if (!info[o.commander]) probs.push(o.commander + ": no encontré el comandante en Scryfall");
             if (!lists[o.deck]) probs.push("no pude buscar la lista del mazo " + o.deck);
             return;
@@ -149,6 +150,9 @@
             if (!info[o.entra]) probs.push(o.entra + ": no la encontré en Scryfall");
             if (changeFor(d, o.entra)) probs.push(o.entra + ": ya tiene un cambio en " + d.title);
             if (o.sale && !d.cards.some(function (c) { return c.n === o.sale; })) probs.push(o.sale + ": no está en " + d.title);
+          } else if (o.op === "posible") {
+            if (!info[o.carta]) probs.push(o.carta + ": no la encontré en Scryfall");
+            else if (d.optional.some(function (x) { return x.n === info[o.carta].n; })) probs.push(o.carta + ": ya está en posibles de " + d.title);
           } else if (o.op === "quitar") {
             if (!changeFor(d, o.carta)) probs.push(o.carta + ": no hay cambio en " + d.title);
           } else if (o.op === "estado") {
@@ -164,7 +168,8 @@
             if (o.wishValue) nd.wishValue = o.wishValue;
             lists[o.deck].found.forEach(function (c) { if (c.n === cm.n) return; regImg(c); addCard(nd, c); });
             nd.cards.forEach(function (c) { delete c.new; });
-            DB.decks.push(nd);
+            var at = o.reemplaza ? DB.decks.indexOf(deckById(o.reemplaza)) : -1;
+            if (at >= 0) { delete state.status[o.reemplaza]; DB.decks.splice(at, 1, nd); } else DB.decks.push(nd);
             if (lists[o.deck].missing.length) missing.push(nd.title + ": " + lists[o.deck].missing.join(", "));
             return;
           }
@@ -173,6 +178,9 @@
             var r = info[o.entra]; regImg(r);
             var outCard = o.sale ? d.cards.filter(function (c) { return c.n === o.sale; })[0] : null;
             addChange(d, { in: r.n, is: r.s, out: o.sale || null, os: outCard ? outCard.s : null, why: o.porque || "", usd: r.usd, st: o.estado || "need", ig: r.g || "Otros" }, o.grupo || "Cambios de Claude");
+          } else if (o.op === "posible") {
+            var pc = info[o.carta]; regImg(pc);
+            d.optional.push({ n: pc.n, s: pc.s, why: o.porque || "", usd: pc.usd, g: o.grupo || pc.g });
           } else if (o.op === "quitar") removeChange(d, o.carta);
           else if (o.op === "estado") (state.status[d.id] = state.status[d.id] || {})[o.carta] = o.estado;
         });

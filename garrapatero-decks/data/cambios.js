@@ -263,5 +263,124 @@ window.GP_CAMBIOS = [
         "estado": "need"
       }
     ]
+  },
+  {
+    "id": "2026-12-09-ranas-grolnok",
+    "nota": "Reemplaza el mazo de Clement por la lista de Grolnok full ranas",
+    "ops": [
+      {
+        "op": "mazo",
+        "deck": "ranas",
+        "reemplaza": "clement",
+        "title": "Ranas de Grolnok",
+        "sub": "Por comprar · full ranas",
+        "commander": "Grolnok, the Omnivore",
+        "colors": "GU",
+        "wish": true,
+        "wishValue": 34,
+        "how": [
+          "Cada rana que ataca te hace moler 3. Las tierras y permanentes que caen al cementerio quedan exiliados con un contador croak, y los puedes jugar desde ahí.",
+          "El mazo es casi todo ranas: Bloomburrow para efectos al entrar (Pond Prophet, Dreamdew Entrancer, Stickytongue Sentinel) y ranas viejas como Froghemoth y Spore Frog.",
+          "Si prefieres a Clement al mando, cámbialo por Grolnok y mete Dour Port-Mage (está en posibles)."
+        ],
+        "lista": "Bellowing Crier\nClement, the Worrywort\nClifftop Lookout\nCrocanura\nDeranged Assistant\nDoc Aurlock, Grizzled Genius\nDreamdew Entrancer\nFleet Swallower\nFrog Butler\nFroghemoth\nGalloping Lizrog\nHaze Frog\nJade Avenger\nLilysplash Mentor\nLong River Lurker\nMillikin\nMistbreath Elder\nPlaxcaster Frogling\nPoison Dart Frog\nPond Prophet\nRampant Frogantua\nSakura-Tribe Elder\nSplash Lasher\nSpore Frog\nStickytongue Sentinel\nSunshower Druid\nThree Tree Scribe\nTrollbred Guardian\nValley Mightcaller\nWillow Geist\nCroaking Counterpart\nCultivate\nDruidic Ritual\nExplore\nMulch\nOverrun\nRampant Growth\nBeast Within\nBlossoming Defense\nDispel\nFilter Out\nGrowth Spiral\nLong River's Pull\nNegate\nOtherworldly Gaze\nPolliwallop\nReality Shift\nReturn of the Wildspeaker\nThought Scour\nTurn to Frog\nWithstand Death\nArcane Signet\nCodex Shredder\nMask of Avacyn\nMind Stone\nPerpetual Timepiece\nSimic Signet\nSol Ring\nChalk Outline\nCrawling Infestation\nCrawling Sensation\nFrogify\nKasmina's Transmutation\nCommand Tower\nDreamroot Cascade\nExotic Orchard\n14 Forest\nHinterland Harbor\n12 Island\nLilypad Village\nOverflowing Basin\nRogue's Passage\nSimic Growth Chamber\nVineglimmer Snarl\nYavimaya Coast"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-09-ranas-posibles",
+    "nota": "Posibles para el mazo de ranas (algunas caras)",
+    "ops": [
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Dour Port-Mage",
+        "porque": "Rana. Robas cada vez que tus criaturas salen sin morir. Clave si pasas a Clement al mando."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Kindred Discovery",
+        "porque": "Eliges Frog: robas cada vez que una rana entra o ataca. El mejor robo para tribal."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Herald's Horn",
+        "porque": "Eliges Frog: tus ranas cuestan 1 menos y a veces te da una carta gratis."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Vanquisher's Banner",
+        "porque": "Eliges Frog: +1/+1 a tus ranas y robas al lanzar una."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Maskwood Nexus",
+        "porque": "Todas tus criaturas son de todos los tipos: todo cuenta como rana."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Realmwalker",
+        "porque": "Changeling. Eliges Frog y juegas ranas desde arriba de tu biblioteca."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Six",
+        "porque": "Muele 3 al atacar y te da tierras; tus permanentes del cementerio ganan retrace. Gemelo perfecto de Grolnok."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Hedge Shredder",
+        "porque": "Muele 2 al atacar y las tierras molidas entran al campo."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Ancient Greenwarden",
+        "porque": "Juegas tierras desde el cementerio y sus triggers al entrar se duplican."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Chord of Calling",
+        "porque": "Tutor instantáneo de criatura; tus ranas pagan con convoke."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Finale of Devastation",
+        "porque": "Tutor que pone la criatura directo en juego; con X alto, todas ganan +X/+X."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Craterhoof Behemoth",
+        "porque": "Remate: gana la partida en un ataque con la mesa llena de ranas."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Sylvan Library",
+        "porque": "Ves 3 cartas por turno y eliges; robo extra pagando vida."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Rhystic Study",
+        "porque": "Robas cada vez que un rival lanza un hechizo y no paga 1. Muy cara."
+      },
+      {
+        "op": "posible",
+        "deck": "ranas",
+        "carta": "Cyclonic Rift",
+        "porque": "Devuelve un permanente rival, o con overload todo lo de tus rivales. Muy cara."
+      }
+    ]
   }
 ];
