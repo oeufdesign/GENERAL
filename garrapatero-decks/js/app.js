@@ -125,13 +125,17 @@
     Object.keys(mz).forEach(function (id) {
       p = p.then(function () { return lookupList(parseList(mz[id].lista)).then(function (r) { lists[id] = r; }, function () {}); });
     });
+    var total = Object.keys(names).length, k = 0;
     Object.keys(names).forEach(function (n) {
       p = p.then(function () {
+        setSync("Aplicando cambios de Claude… " + (++k) + "/" + total);
         return sf("cards/named?exact=" + encodeURIComponent(n)).then(function (c) { info[n] = fromCard(c); }, function () {})
           .then(function () { return new Promise(function (r) { setTimeout(r, 100); }); });
       });
     });
-    p.then(function () {
+    p.then(function () { try { applyNow(); } catch (e) { applying = false; setSync("No se pudieron aplicar los cambios de Claude", true); flash("Error al aplicar cambios de Claude: " + (e && e.message || e)); } },
+      function () { applying = false; setSync("No se pudo conectar con Scryfall", true); });
+    function applyNow() {
       // 2) Aplica cada lote completo o no lo aplica (sobre los datos más recientes)
       var ok = [], bad = [], missing = [];
       lotes.forEach(function (l) {
@@ -187,10 +191,10 @@
         (DB.aplicados = DB.aplicados || []).push(l.id); ok.push(l.id);
       });
       applying = false;
-      if (ok.length) { save(); saveDecks(); }
+      if (ok.length) { save(); saveDecks(); } else setSync(bad.length ? "Hay cambios de Claude sin aplicar" : "Sincronizado", !!bad.length);
       flash((ok.length ? "Cambios de Claude aplicados: " + ok.join(", ") + ". " : "") + (bad.length ? "No se aplicaron (revisa data/cambios.js): " + bad.join(" · ") + ". " : "") + (missing.length ? "Cartas que no encontré: " + missing.join(" · ") : ""));
       render(true);
-    });
+    }
   }
   function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
   var pendingMsg = "";
@@ -321,10 +325,24 @@
 
   /* ---------- Scryfall ---------- */
   var SF = "https://api.scryfall.com/";
-  function sf(path, body) {
+  // Consulta a Scryfall con tiempo límite (12 s) y hasta 2 reintentos si falla la red o hay límite de uso
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function sf(path, body, tries) {
+    tries = tries == null ? 2 : tries;
     var opt = { headers: { Accept: "application/json" } };
     if (body) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
-    return fetch(SF + path, opt).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+    if (ctl) opt.signal = ctl.signal;
+    return fetch(SF + path, opt).then(function (r) {
+      clearTimeout(to);
+      if (r.ok) return r.json();
+      if ((r.status === 429 || r.status >= 500) && tries > 0) return wait(1200).then(function () { return sf(path, body, tries - 1); });
+      return Promise.reject(r.status);
+    }, function (err) {
+      clearTimeout(to);
+      if (tries > 0) return wait(900).then(function () { return sf(path, body, tries - 1); });
+      return Promise.reject(err);
+    });
   }
   function imgOf(c, size) {
     if (c.image_uris) return c.image_uris[size || "normal"];
