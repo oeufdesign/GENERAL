@@ -125,15 +125,20 @@
     Object.keys(mz).forEach(function (id) {
       p = p.then(function () { return lookupList(parseList(mz[id].lista)).then(function (r) { lists[id] = r; }, function () {}); });
     });
-    var total = Object.keys(names).length, k = 0;
-    Object.keys(names).forEach(function (n) {
+    // Todas las cartas sueltas en lotes de 75 (una o dos consultas), con reintentos
+    var nl = Object.keys(names), chunks = [];
+    for (var i = 0; i < nl.length; i += 75) chunks.push(nl.slice(i, i + 75));
+    chunks.forEach(function (ch, k) {
       p = p.then(function () {
-        setSync("Aplicando cambios de Claude… " + (++k) + "/" + total);
-        return sf("cards/named?exact=" + encodeURIComponent(n)).then(function (c) { info[n] = fromCard(c); }, function () {})
-          .then(function () { return new Promise(function (r) { setTimeout(r, 100); }); });
+        setSync("Aplicando cambios de Claude… buscando cartas " + (k + 1) + "/" + chunks.length);
+        return sf("cards/collection", { identifiers: ch.map(function (n) { return { name: n }; }) }, 4).then(function (r) {
+          var by = {};
+          r.data.forEach(function (c) { by[c.name.toLowerCase()] = c; by[c.name.split(" // ")[0].toLowerCase()] = c; });
+          ch.forEach(function (n) { var c = by[n.toLowerCase()]; if (c) info[n] = fromCard(c); });
+        }, function () {}).then(function () { return wait(150); });
       });
     });
-    p.then(function () { try { applyNow(); } catch (e) { applying = false; setSync("No se pudieron aplicar los cambios de Claude", true); flash("Error al aplicar cambios de Claude: " + (e && e.message || e)); } },
+    p.then(function () { try { applyNow(); } catch (e) { applying = false; setSync("No se pudieron aplicar los cambios de Claude", true); claudeMsg = "Error al aplicar cambios de Claude: " + (e && e.message || e); render(true); } },
       function () { applying = false; setSync("No se pudo conectar con Scryfall", true); });
     function applyNow() {
       // 2) Aplica cada lote completo o no lo aplica (sobre los datos más recientes)
@@ -192,12 +197,14 @@
       });
       applying = false;
       if (ok.length) { save(); saveDecks(); } else setSync(bad.length ? "Hay cambios de Claude sin aplicar" : "Sincronizado", !!bad.length);
-      flash((ok.length ? "Cambios de Claude aplicados: " + ok.join(", ") + ". " : "") + (bad.length ? "No se aplicaron (revisa data/cambios.js): " + bad.join(" · ") + ". " : "") + (missing.length ? "Cartas que no encontré: " + missing.join(" · ") : ""));
+      claudeMsg = ((ok.length ? "Cambios de Claude aplicados: " + ok.join(", ") + ". " : "") + (bad.length ? "No se aplicaron (revisa data/cambios.js): " + bad.join(" · ") + ". " : "") + (missing.length ? "Cartas que no encontré: " + missing.join(" · ") : ""));
+      setTimeout(function () { claudeMsg = ""; }, 120000);
+      if (bad.length) try { console.warn("Cambios de Claude sin aplicar:", bad); } catch (e) {}
       render(true);
     }
   }
   function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
-  var pendingMsg = "";
+  var pendingMsg = "", claudeMsg = ""; // claudeMsg: resultado de los cambios de Claude, se mantiene visible 2 min
   function flash(t) { var n = document.getElementById("cloud-msg"); if (n) n.textContent = t; else pendingMsg = t; }
   function wubrg(s) { s = String(s || "").toUpperCase(); return "WUBRG".split("").filter(function (c) { return s.indexOf(c) >= 0; }).join(""); }
   // Etiqueta de sesión: la de firebase-config.js (labels) si existe; si no, según el rol
@@ -420,7 +427,7 @@
     chunks.forEach(function (ch, k) {
       p = p.then(function () {
         if (onProgress) onProgress(k + 1, chunks.length);
-        return sf("cards/collection", { identifiers: ch.map(function (x) { return { name: x.name }; }) }).then(function (r) {
+        return sf("cards/collection", { identifiers: ch.map(function (x) { return { name: x.name }; }) }, 4).then(function (r) {
           var byName = {};
           r.data.forEach(function (c) { byName[c.name.toLowerCase()] = c; byName[c.name.split(" // ")[0].toLowerCase()] = c; });
           ch.forEach(function (x) { var c = byName[x.name.toLowerCase()]; if (c) found.push(fromCard(c, { q: x.q })); else missing.push(x.name); });
@@ -942,6 +949,7 @@
     document.title = (d ? d.title + " · " : h !== "inicio" ? VIEWS.filter(function (v) { return v.id === h; })[0].label + " · " : "") + "Garrapatero Decks";
     if (keepScroll && !changed) window.scrollTo(0, y); else if (changed) window.scrollTo(0, 0);
     if (pendingMsg) { var n = document.getElementById("cloud-msg"); if (n) { n.textContent = pendingMsg; pendingMsg = ""; } }
+    if (claudeMsg) { var cm = document.getElementById("cloud-msg"); if (cm && !cm.textContent) cm.textContent = claudeMsg; }
   }
 
   /* ---------- Eventos de progreso ---------- */
