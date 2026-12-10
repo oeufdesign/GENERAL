@@ -555,5 +555,336 @@ window.GP_CAMBIOS = [
         "porque": "Un tesoro por cada tierra: un turno gigante de Mr. House."
       }
     ]
+  },
+  {
+    "id": "2026-12-09-keys-korvold",
+    "nota": "Cambia Loot y Arcades por The Master of Keys y Korvold (por comprar)",
+    "ops": [
+      {
+        "op": "mazo",
+        "deck": "llaves",
+        "reemplaza": "loot",
+        "title": "Llaves de Esper",
+        "sub": "Por comprar · encantamientos que vuelven",
+        "commander": "The Master of Keys",
+        "colors": "WUB",
+        "wish": true,
+        "wishValue": 49,
+        "how": [
+          "Llenas el cementerio (Mindwrack Harpy, Ripples of Undeath, Tale of Tamiyo) y The Master of Keys le da escape a todos tus encantamientos: los rejuegas exiliando 3 cartas.",
+          "Cada encantamiento que entra dispara el paquete 'eerie': Entity Tracker roba, Balemurk Leech drena, Doomwake Giant encoge a los rivales, Sigil of the Empty Throne crea ángeles 4/4.",
+          "Mucha remoción en forma de encantamiento (Grasp of Fate, Seals, Unable to Scream) que puedes reusar desde el cementerio."
+        ],
+        "lista": "Burnished Hart\nShadow Kin\nInquisitive Glimmer\nMesa Enchantress\nStarfield Mystic\nDoomwake Giant\nGhostly Dancers\nScrabbling Skullcrab\nVictor, Valgavoth's Seneschal\nEntity Tracker\nSoaring Lightbringer\nFear of Impostors\nAminatou, Veil Piercer\nMindwrack Harpy\nGremlin Tamer\nNashi, Searcher in the Dark\nBalemurk Leech\nSkullsnap Nuisance\nAlseid of Life's Bounty\nSpirited Companion\nFact or Fiction\nOtherworldly Gaze\nNegate\nDespark\nGlimmerburst\nFeed the Swarm\nAustere Command\nSevinne's Reclamation\nTreasure Cruise\nRavenform\nCut Your Losses\nCurse of the Swine\nEverflowing Chalice\nCommander's Sphere\nModel of Unity\nAzorius Signet\nSoul-Guide Lantern\nSol Ring\nKeys to the House\nThe Bath Song\nDefiled Crypt\nUnderwater Tunnel\nMeat Locker\nAbdel Adrian, Gorion's Ward\nDerelict Attic\nBlind Obedience\nMirrormade\nSigil of the Empty Throne\nGrasp of Fate\nCemetery Tampering\nThe Tale of Tamiyo\nSeal of Cleansing\nCacophony Unleashed\nAll That Glitters\nSeal of Removal\nUnable to Scream\nThe Eldest Reborn\nRipples of Undeath\nMonologue Tax\nRestricted Office\nEvolving Wilds\nTainted Field\nTainted Isle\nCommand Tower\nExotic Orchard\nMyriad Landscape\nField of Ruin\nRoadside Reliquary\nTemple of Silence\nTemple of Enlightenment\nDimir Aqueduct\nSunken Hollow\n11 Island\n9 Plains\n7 Swamp"
+      },
+      {
+        "op": "mazo",
+        "deck": "korvold",
+        "reemplaza": "arcades",
+        "title": "Korvold, sacrificio en Jund",
+        "sub": "Por comprar · sacrificar para robar",
+        "commander": "Korvold, Fae-Cursed King",
+        "colors": "BRG",
+        "wish": true,
+        "wishValue": 53,
+        "how": [
+          "Cada vez que sacrificas un permanente, Korvold crece y robas una carta.",
+          "Combustible: tierras (Harrow, Springbloom Druid, Sakura-Tribe Elder), tesoros, comida y pistas (Tireless Provisioner, Tireless Tracker) y criaturas.",
+          "Mayhem Devil hace daño por cada sacrificio de cualquier jugador; Meren, Victimize y Dread Return traen de vuelta lo que sacrificas."
+        ],
+        "lista": "Mayhem Devil\nIgnoble Hierarch\nTireless Provisioner\nTireless Tracker\nJuri, Master of the Revue\nWasteland Raider\nMeren of Clan Nel Toth\nWoe Strider\nUndercity Scrounger\nDockside Chef\nPhyrexian Vivisector\nBraids, Cabal Minion\nAron, Benalia's Ruin\nBloodsoaked Champion\nMold Folk\nRot Shambler\nFear of the Dark\nChain Devil\nImpulsive Pilferer\nTimeless Witness\nSpringbloom Druid\nSatyr Wayfinder\nDune Chanter\nSakura-Tribe Elder\nWandertale Mentor\nPitiless Plunderer\nAutumn's Veil\nVillage Rites\nRoiling Regrowth\nHarrow\nRiveteers Charm\nPutrefy\nWindgrace's Judgment\nGrisly Salvage\nEldritch Evolution\nFarseek\nLich-Knights' Conquest\nTaste of Death\nMany Partings\nVictimize\nLively Dirge\nDread Return\nBrass's Bounty\nFaithless Looting\nCasualties of War\nBygone Marvels\nSwiftfoot Boots\nHeaped Harvest\nSol Ring\nArcane Signet\nCommander's Sphere\nMind Stone\nWayfarer's Bauble\nCulling Dais\nGhost Lantern\nShiny Impetus\nThe Mending of Dominaria\nBinding the Old Gods\nDeathreap Ritual\nMoldervine Reclamation\nChthonian Nightmare\nAwakening Zone\nKher Keep\nCommand Tower\nKessig Wolf Run\nEvolving Wilds\nRogue's Passage\nTramway Station\nSmoldering Marsh\nTainted Peak\nViridescent Bog\nGrim Backwoods\nGolgari Rot Farm\nTemple of Abandon\nMossfire Valley\nCinder Glade\nTwisted Landscape\nHidden Nursery\n9 Forest\n8 Swamp\n4 Mountain"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-09-keys-korvold-cambios",
+    "nota": "Mejoras y posibles para Llaves de Esper y Korvold",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Starfield of Nyx",
+        "sale": "Abdel Adrian, Gorion's Ward",
+        "grupo": "Motor",
+        "porque": "Cada mantenimiento regresa un encantamiento del cementerio al campo. Con The Master of Keys es valor infinito. (~9 USD)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Archon of Sun's Grace",
+        "sale": "Gremlin Tamer",
+        "grupo": "Encantamientos",
+        "porque": "Pegaso 2/2 volador por cada encantamiento que entra: mejor que el gremlin 1/1.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Treacherous Blessing",
+        "sale": "Skullsnap Nuisance",
+        "grupo": "Robo",
+        "porque": "Roba 3 al entrar. Pierdes 1 vida por hechizo, pero si va al cementerio la puedes rejugar con escape.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Omen of the Sea",
+        "sale": "Burnished Hart",
+        "grupo": "Robo",
+        "porque": "Encantamiento con flash que mira 2 y luego se sacrifica para scry: barato y dispara eerie.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Search for Azcanta",
+        "sale": "Cut Your Losses",
+        "grupo": "Robo",
+        "porque": "Surveil cada turno (llena el cementerio para escape) y se transforma en tierra que busca hechizos.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Propaganda",
+        "sale": "Keys to the House",
+        "grupo": "Protección",
+        "porque": "Cada rival paga 2 por criatura para atacarte. Te da tiempo para el motor.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Ghostly Prison",
+        "sale": "Model of Unity",
+        "grupo": "Protección",
+        "porque": "Igual que Propaganda pero en blanco. Las dos juntas frenan a las mesas agresivas. (~7 USD)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Hall of Heliod's Generosity",
+        "sale": "Field of Ruin",
+        "grupo": "Tierras",
+        "porque": "Tierra que pone un encantamiento del cementerio encima de tu biblioteca. (~10 USD)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Orzhov Signet",
+        "sale": "Island",
+        "grupo": "Maná",
+        "porque": "39 tierras es mucho: una tierra menos y una roca más.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "llaves",
+        "entra": "Dimir Signet",
+        "sale": "Plains",
+        "grupo": "Maná",
+        "porque": "Igual: queda en 37 tierras con más rocas.",
+        "estado": "need"
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Sphere of Safety",
+        "porque": "Protección escalable: rivales pagan por cada encantamiento tuyo."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Enduring Innocence",
+        "porque": "Roba cuando entran criaturas pequeñas y vuelve como encantamiento al morir."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Enduring Curiosity",
+        "porque": "Roba con cada criatura que hace daño y vuelve como encantamiento al morir."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Animate Dead",
+        "porque": "Reanimación que es un encantamiento: con escape la reusas."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Phyrexian Arena",
+        "porque": "Una carta extra cada turno."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Mystic Remora",
+        "porque": "Robo explosivo al inicio de la partida; luego lo dejas ir y lo traes con escape."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Necropotence",
+        "porque": "Robo brutal pagando vida. Muy cara."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Smothering Tithe",
+        "porque": "Tesoros cada vez que un rival roba y no paga 2. Muy cara."
+      },
+      {
+        "op": "posible",
+        "deck": "llaves",
+        "carta": "Rhystic Study",
+        "porque": "Robas cada vez que un rival lanza algo y no paga 1. Muy cara."
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Viscera Seer",
+        "sale": "Aron, Benalia's Ruin",
+        "grupo": "Sacrificio",
+        "porque": "Aron es blanco/negro: no se puede jugar en Jund. Viscera Seer es un sacrificio gratis que dispara a Korvold.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Blood Artist",
+        "sale": "Mold Folk",
+        "grupo": "Sacrificio",
+        "porque": "Drena 1 por cada criatura que muere, de cualquier jugador.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Zulaport Cutthroat",
+        "sale": "Phyrexian Vivisector",
+        "grupo": "Sacrificio",
+        "porque": "Drena a todos los rivales cada vez que muere una criatura tuya.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Goblin Bombardment",
+        "sale": "Culling Dais",
+        "grupo": "Sacrificio",
+        "porque": "Sacrificio gratis que hace 1 de daño: remata partidas con muchas fichas.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Deadly Dispute",
+        "sale": "Shiny Impetus",
+        "grupo": "Robo",
+        "porque": "Sacrificas, robas 2 y te da un tesoro para sacrificar después.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Skullclamp",
+        "sale": "Kher Keep",
+        "grupo": "Robo",
+        "porque": "Robas 2 cada vez que muere la criatura equipada. Con fichas es de lo mejor que hay.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Mahadi, Emporium Master",
+        "sale": "Wandertale Mentor",
+        "grupo": "Tesoros",
+        "porque": "Un tesoro por cada criatura que murió en el turno: más cosas para sacrificar.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Ophiomancer",
+        "sale": "Ghost Lantern",
+        "grupo": "Sacrificio",
+        "porque": "Una serpiente con toque mortal cada mantenimiento: carne fresca para sacrificar.",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "korvold",
+        "entra": "Academy Manufactor",
+        "sale": "Fear of the Dark",
+        "grupo": "Tesoros",
+        "porque": "Cada tesoro, comida o pista sale de a tres. Con Tireless Provisioner y Tracker es una locura. (~8 USD)",
+        "estado": "need"
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Ashnod's Altar",
+        "porque": "Sacrificar criatura = 2 manás. Base de muchos combos."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Phyrexian Altar",
+        "porque": "Sacrificar criatura = 1 maná de cualquier color. Muy cara."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Grave Pact",
+        "porque": "Cada criatura tuya que muere obliga a los rivales a sacrificar una."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Dictate of Erebos",
+        "porque": "Lo mismo que Grave Pact, con flash."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Crucible of Worlds",
+        "porque": "Juegas tierras desde el cementerio: sacrificas tierras una y otra vez."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Life from the Loam",
+        "porque": "Regresa 3 tierras del cementerio a la mano, y se repite con dredge."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Bitterblossom",
+        "porque": "Una hada 1/1 voladora cada turno: sacrificio gratis eterno."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Second Harvest",
+        "porque": "Duplica todas tus fichas de una."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Tergrid, God of Fright",
+        "porque": "Te quedas con lo que los rivales sacrifican o descartan."
+      },
+      {
+        "op": "posible",
+        "deck": "korvold",
+        "carta": "Toxic Deluge",
+        "porque": "El mejor barrido negro; pagas vida en vez de maná."
+      }
+    ]
   }
 ];
