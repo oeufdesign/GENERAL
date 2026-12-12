@@ -220,3 +220,6 @@ textarea{width:100%;min-height:140px;padding:10px;border:1px solid var(--line);b
 .wish{display:inline-block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px dashed var(--copper);color:var(--copper);margin:0 0 8px}
 .spr{display:block;width:100%;aspect-ratio:146/204;background-repeat:no-repeat;background-size:1000% 1000%;background-color:var(--paper,#e8dcc4)}
 .mi .spr{border-radius:5px}.plist .spr{border-radius:3px}td .spr{width:40px;border-radius:3px}
+
+.stats.vals{margin-top:8px}
+.stats.vals .stat b{color:var(--sepia,var(--ink))}

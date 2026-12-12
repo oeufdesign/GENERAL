@@ -216,7 +216,7 @@
      una vez al día, toma la versión normal (no foil) más barata con stock y guarda esos precios
      en los mazos (Firestore). Invitados y otros dispositivos solo leen lo guardado. */
   var CK_URL = "https://api.cardkingdom.com/api/v2/pricelist", CK_KEY = "gp-ck-v1", CK_EVERY = 24 * 3600 * 1000;
-  var CK = null, pricing = false;
+  var CK = null, pricing = false, CK_V = 2; // CK_V: subir para forzar un nuevo cálculo de precios
   try { var ckRaw = localStorage.getItem(CK_KEY); if (ckRaw) { var ckc = JSON.parse(ckRaw); if (ckc && ckc.m) CK = ckc; } } catch (e) {}
   function ckPrice(name) {
     if (!CK || !CK.m || !name) return null;
@@ -258,7 +258,12 @@
     var basic = ckPrice("Plains") || 0.35;
     function fix(x, name) { var v = ckPrice(name); if (v != null) x.usd = v; }
     DB.decks.forEach(function (d) {
-      d.changes.forEach(function (g) { g.items.forEach(function (it) { fix(it, it.in); }); });
+      var cu = ckPrice(d.commander); if (cu != null) d.cu = cu;
+      d.cards.forEach(function (c) { var v = c.basic ? basic : ckPrice(c.n); if (v != null) c.usd = v; });
+      d.changes.forEach(function (g) { g.items.forEach(function (it) {
+        fix(it, it.in);
+        if (it.out) { var ov = it.ob ? basic : ckPrice(it.out); if (ov != null) it.ousd = ov; }
+      }); });
       d.optional.forEach(function (o) { fix(o, o.n); });
       d.side.forEach(function (o) { fix(o, o.n); });
       if (d.wish) {
@@ -268,11 +273,11 @@
       }
     });
     DB.extra.forEach(function (x) { fix(x, x.n); });
-    DB.ckAt = Date.now();
+    DB.ckAt = Date.now(); DB.ckV = CK_V;
   }
   function refreshPrices() {
     if (pricing || applying || !(isAdmin && decksStatus === "ok")) return;
-    if (DB.ckAt && Date.now() - DB.ckAt < CK_EVERY) return;
+    if (DB.ckAt && DB.ckV === CK_V && Date.now() - DB.ckAt < CK_EVERY) return;
     pricing = true;
     loadCK().then(function () {
       pricing = false; repriceDB(); saveDecks(); render(true);
@@ -352,6 +357,23 @@
       }).join("") + "</div>";
   }
   function pips(c) { return '<span class="pips" aria-label="Colores">' + String(c || "").split("").map(function (x) { return '<i class="pip p' + x + '"></i>'; }).join("") + "</span>"; }
+  // Valor del mazo: original (sin cambios), actual (con los cambios ya "En el mazo") y con todos los cambios
+  function deckValues(d) {
+    var final = d.cu > 0 ? d.cu : 0, priced = 0, n = 0;
+    d.cards.forEach(function (c) { n += c.q || 1; if (c.usd >= 0) { final += (c.q || 1) * c.usd; priced += c.q || 1; } });
+    var orig = final, actual = final;
+    items(d).forEach(function (it) {
+      var inP = it.usd > 0 ? it.usd : 0, outP = it.ousd > 0 ? it.ousd : 0;
+      orig += outP - inP;
+      if (stOf(d, it) !== "done") actual += outP - inP;
+    });
+    return priced ? { orig: orig, actual: actual, final: final, partial: priced < n } : null;
+  }
+  function valuesHtml(d) {
+    var v = deckValues(d);
+    if (!v) return '<div class="stats vals"><span class="stat">Valor del mazo: se calcula con la próxima actualización de precios</span></div>';
+    return '<div class="stats vals"><span class="stat"><b>' + usd(v.orig) + '</b>valor original</span><span class="stat"><b>' + usd(v.actual) + '</b>valor actual</span><span class="stat"><b>' + usd(v.final) + "</b>con todos los cambios</span>" + (v.partial ? '<span class="stat">algunas cartas sin precio</span>' : "") + "</div>";
+  }
   function progress(d) {
     var all = items(d), done = 0, need = 0, have = 0, cost = 0;
     all.forEach(function (it) { var s = stOf(d, it); if (s === "done") done++; else if (s === "have") have++; else { need++; if (it.usd > 0) cost += it.usd; } });
@@ -374,6 +396,7 @@
     var ex = d.cards.filter(function (x) { return x.n === c.n; })[0];
     if (ex) { if (ex.basic || c.basic) ex.q = (ex.q || 1) + (c.q || 1); return; }
     var o = { n: c.n, s: c.s, g: c.g || "Otros", new: true };
+    if (c.usd >= 0) o.usd = c.usd;
     if (c.q > 1) o.q = c.q;
     if (c.basic) o.basic = true;
     d.cards.push(o);
@@ -381,7 +404,7 @@
   function takeCard(d, name) {
     for (var k = 0; k < d.cards.length; k++) if (d.cards[k].n === name) {
       var c = d.cards[k];
-      if (c.q > 1) { c.q--; return { n: c.n, s: c.s, g: c.g, basic: c.basic }; }
+      if (c.q > 1) { c.q--; return { n: c.n, s: c.s, g: c.g, basic: c.basic, usd: c.usd }; }
       d.cards.splice(k, 1); return c;
     }
     return null;
@@ -390,8 +413,8 @@
     var g = d.changes.filter(function (x) { return x.g === groupName; })[0];
     if (!g) { g = { g: groupName, d: "", items: [] }; d.changes.push(g); }
     g.items.push(it);
-    if (!d.cards.some(function (c) { return c.n === it.in; })) addCard(d, { n: it.in, s: it.is, g: it.ig || "Otros" });
-    if (it.out) { var c = takeCard(d, it.out); if (c) { it.og = it.og || c.g; if (c.basic) it.ob = true; } }
+    if (!d.cards.some(function (c) { return c.n === it.in; })) addCard(d, { n: it.in, s: it.is, g: it.ig || "Otros", usd: it.usd });
+    if (it.out) { var c = takeCard(d, it.out); if (c) { it.og = it.og || c.g; if (c.basic) it.ob = true; if (c.usd >= 0 && it.ousd == null) it.ousd = c.usd; } }
     (state.status[d.id] = state.status[d.id] || {})[it.in] = it.st;
   }
   function removeChange(d, name) {
@@ -400,7 +423,7 @@
     d.changes = d.changes.filter(function (g) { return g.items.length; });
     if (!found) return null;
     takeCard(d, found.in);
-    if (found.out) addCard(d, { n: found.out, s: found.os, g: found.og || "Otros", basic: found.ob });
+    if (found.out) addCard(d, { n: found.out, s: found.os, g: found.og || "Otros", basic: found.ob, usd: found.ousd });
     if (state.status[d.id]) delete state.status[d.id][name];
     return found;
   }
@@ -819,7 +842,7 @@
         '<div class="prog" role="img" aria-label="' + pct + '% de los cambios hechos"><span style="width:' + pct + '%"></span></div>' +
         '<div class="kv"><span><b class="num">' + p.done + "/" + p.total + "</b> cambios en el mazo</span>" +
         '<span><b class="num">' + p.need + '</b> por conseguir · <b class="num">' + p.have + "</b> por meter</span>" +
-        '<span>Falta comprar <b class="num">' + usd(p.cost) + "</b></span></div></div></a>";
+        '<span>Falta comprar <b class="num">' + usd(p.cost) + "</b></span>" + (function () { var v = deckValues(d); return v ? '<span>Valor actual <b class="num">' + usd(v.actual) + '</b> · con cambios <b class="num">' + usd(v.final) + "</b></span>" : ""; })() + "</div></div></a>";
     }).join("") + (isAdmin ? '<button type="button" class="deck-card add-deck" data-act="new-deck"><span>+</span>Nuevo mazo</button>' : "");
     var conflicts = sharedCards().filter(function (x) { return copiesOf(x.n) < x.decks.length; });
     var dupes = [];
@@ -861,7 +884,7 @@
   function viewDeck(d) {
     var p = progress(d);
     var head = '<section class="deck-head"><div>' + (d.wish ? '<span class="wish">Mazo por comprar' + (d.wishValue ? " · cartas sueltas " + usd(d.wishValue) : "") + "</span> " : "") + '<span class="tape">' + esc(d.sub || "Commander") + '</span><h1 style="margin-top:12px">' + esc(d.title) + '</h1><p class="lede" style="margin:8px 0 0">' + esc(d.commander) + pips(d.colors) + "</p>" +
-      '<div class="stats"><span class="stat"><b class="num">' + p.total + '</b>cambios</span><span class="stat"><b class="num">' + p.done + '</b>en el mazo</span><span class="stat"><b class="num">' + p.have + '</b>por meter</span><span class="stat"><b class="num">' + p.need + '</b>por conseguir</span><span class="stat"><b>' + usd(p.cost) + "</b> por comprar</span></div>" +
+      '<div class="stats"><span class="stat"><b class="num">' + p.total + '</b>cambios</span><span class="stat"><b class="num">' + p.done + '</b>en el mazo</span><span class="stat"><b class="num">' + p.have + '</b>por meter</span><span class="stat"><b class="num">' + p.need + '</b>por conseguir</span><span class="stat"><b>' + usd(p.cost) + "</b> por comprar</span></div>" + valuesHtml(d) +
       '<ul class="how">' + d.how.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ul>" +
       '<p class="msg" id="cloud-msg" aria-live="polite"></p>' + (isAdmin ? '<div class="row" style="margin-top:12px">' + act("edit-deck", da(d), "Editar mazo", "btn") + act("add-change", da(d), "+ Agregar cambio", "btn primary") + "</div>" : "") + "</div>" +
       '<figure class="art"' + zm(d.cs, d.commander) + '><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>';

@@ -46,6 +46,7 @@ Los mazos viven en Firestore, así que Claude **no** los cambia editando `data/d
 ## Precios
 - Fuente: lista pública de Card Kingdom (`https://api.cardkingdom.com/api/v2/pricelist`, ≈70 MB). Se toma la versión **no foil más barata con stock** (si no hay stock, la más barata).
 - Solo la sesión de dueño/editor la descarga, como mucho una vez al día (`refreshPrices()` en `js/app.js`), reescribe `usd` de cambios, posibles, sideboard y espontáneo, y `wishValue` de los mazos por comprar; guarda `ckAt` en `garrapatero/mazos`. El mapa nombre→precio queda en localStorage (`gp-ck-v1`).
+- También guarda el precio de cada carta del mazo (`cards[].usd`), del comandante (`cu`) y de la carta que sale en cada cambio (`ousd`). Con eso `deckValues()` muestra el valor original, el actual (cambios "En el mazo") y con todos los cambios. Sube `CK_V` para forzar un recálculo.
 - Invitados no descargan nada: leen lo guardado.
 - Solo descarga con wifi/cable confirmado (`navigator.connection`) o en computador; en celulares sin ese dato (iPhone) no descarga. Usa `cache: "no-store"` para no llenar la caché; el mapa de ~0,9 MB se reemplaza en la misma clave cada día.
 - Al dar precios en el chat, usa también Card Kingdom (no Scryfall, que sale más bajo).
