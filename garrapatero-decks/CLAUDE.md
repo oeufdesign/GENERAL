@@ -38,10 +38,17 @@ Página estática (HTML + JS sin framework ni build) para llevar mis mazos de Ma
 ## Cambiar mazos desde Claude (`data/cambios.js`)
 Los mazos viven en Firestore, así que Claude **no** los cambia editando `data/decks.js`. Para meter, sacar o marcar cartas:
 1. Agrega un **lote nuevo** al final de `window.GP_CAMBIOS` en `data/cambios.js`, con un `id` nuevo (ej. `2026-12-09-riku`). Nunca edites ni reutilices un lote ya aplicado.
-2. Operaciones: `{op:"cambio", deck, entra, sale, grupo, porque, estado}` (estado `need|have|done`), `{op:"quitar", deck, carta}`, `{op:"estado", deck, carta, estado}`, `{op:"posible", deck, carta, porque}` y `{op:"mazo", deck, title, sub, commander, colors, wish, wishValue, how[], lista, reemplaza?}` (crea un mazo desde una lista de texto; con `reemplaza: "<id>"` sustituye ese mazo en el mismo lugar y borra su progreso). Las operaciones sobre un mazo nuevo van en un lote posterior al que lo crea. `deck` es el id del mazo; los nombres de carta van en inglés, exactos como en Scryfall; `sale` debe existir en el mazo.
+2. Operaciones: `{op:"cambio", deck, entra, sale, grupo, porque, estado}` (estado `need|have|done`), `{op:"quitar", deck, carta}`, `{op:"estado", deck, carta, estado}`, `{op:"posible", deck, carta, porque}`, `{op:"borrarMazo", deck}` (quita el mazo y su progreso) y `{op:"mazo", deck, title, sub, commander, colors, wish, wishValue, how[], lista, reemplaza?}` (crea un mazo desde una lista de texto; con `reemplaza: "<id>"` sustituye ese mazo en el mismo lugar y borra su progreso). Las operaciones sobre un mazo nuevo van en un lote posterior al que lo crea. `deck` es el id del mazo; los nombres de carta van en inglés, exactos como en Scryfall; `sale` debe existir en el mazo.
 3. Sube el `?v=` en `index.html` y yo hago commit. Al abrir la app con sesión de dueño o editor, `applyPending()` en `js/app.js` busca las cartas en Scryfall y aplica cada lote **una sola vez** (los ids quedan en `aplicados` dentro de `garrapatero/mazos`), con copia en el Historial.
 4. Si algo de un lote no cuadra, ese lote entero no se aplica y la app muestra el motivo.
 5. Antes de escribir un lote, revisa la lista actual del mazo (lectura pública de `garrapatero/mazos`, o pídemela) y avísame qué sale antes de proponerlo.
+
+## Precios
+- Fuente: lista pública de Card Kingdom (`https://api.cardkingdom.com/api/v2/pricelist`, ≈70 MB). Se toma la versión **no foil más barata con stock** (si no hay stock, la más barata).
+- Solo la sesión de dueño/editor la descarga, como mucho una vez al día (`refreshPrices()` en `js/app.js`), reescribe `usd` de cambios, posibles, sideboard y espontáneo, y `wishValue` de los mazos por comprar; guarda `ckAt` en `garrapatero/mazos`. El mapa nombre→precio queda en localStorage (`gp-ck-v1`).
+- Invitados no descargan nada: leen lo guardado.
+- Solo descarga con wifi/cable confirmado (`navigator.connection`) o en computador; en celulares sin ese dato (iPhone) no descarga. Usa `cache: "no-store"` para no llenar la caché; el mapa de ~0,9 MB se reemplaza en la misma clave cada día.
+- Al dar precios en el chat, usa también Card Kingdom (no Scryfall, que sale más bajo).
 
 ## Reglas al hacer cambios
 1. Edita directamente los archivos de esta carpeta. No me pidas que copie y pegue código.

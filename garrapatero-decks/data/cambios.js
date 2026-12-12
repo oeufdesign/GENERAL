@@ -886,5 +886,221 @@ window.GP_CAMBIOS = [
         "porque": "El mejor barrido negro; pagas vida en vez de maná."
       }
     ]
+  },
+  {
+    "id": "2026-12-11-sythis",
+    "nota": "Sythis reemplaza a Korvold; sale Llaves de Esper",
+    "ops": [
+      {
+        "op": "borrarMazo",
+        "deck": "llaves"
+      },
+      {
+        "op": "mazo",
+        "deck": "sythis",
+        "reemplaza": "korvold",
+        "title": "Sythis, encantamientos",
+        "sub": "Por comprar · robar con cada encantamiento",
+        "commander": "Sythis, Harvest's Hand",
+        "colors": "GW",
+        "wish": true,
+        "wishValue": 117,
+        "how": [
+          "Cada encantamiento que lanzas te hace robar y ganar vida (Sythis, Enchantress's Presence, Mesa Enchantress, Eidolon of Blossoms, Setessan Champion).",
+          "Las auras de maná (Wild Growth, Overgrowth, Fertile Ground) y Sanctum Weaver aceleran muchísimo.",
+          "Te proteges con Ghostly Prison, Sterling Grove y Destiny Spinner; cierras con auras en una criatura (Ancestral Mask, Ethereal Armor, Rancor) o con ángeles de Sigil of the Empty Throne."
+        ],
+        "lista": "Ajani's Chosen\nAlseid of Life's Bounty\nArasta of the Endless Web\nArchon of Sun's Grace\nAuramancer\nCelestial Ancient\nDestiny Spinner\nEidolon of Blossoms\nGenerous Visitor\nHeliod's Pilgrim\nHerald of the Pantheon\nJukai Naturalist\nKami of Transience\nMesa Enchantress\nMichiko's Reign of Truth\nMoon-Blessed Cleric\nSanctum Weaver\nSatyr Enchanter\nSetessan Champion\nSpirited Companion\nStarfield Mystic\nStarnheim Courser\nTrelasarra, Moon Dancer\nWeaver of Harmony\nBrilliant Restoration\nCultivate\nOpen the Armory\nResurgent Belief\nWinds of Rath\nBeast Within\nKarametra's Blessing\nRite of Harmony\nSwords to Plowshares\nAbundant Growth\nAll That Glitters\nAncestral Mask\nBanishing Light\nChains of Custody\nCleric Class\nDarksteel Mutation\nDefenders of Humanity\nEnchantress's Presence\nEthereal Armor\nFertile Ground\nFont of Fertility\nGhostly Prison\nGift of Paradise\nHyena Umbra\nKenrith's Transformation\nLignify\nMeticulous Excavation\nOblivion Ring\nOvergrowth\nRancor\nSeal of Cleansing\nSeal of Primordium\nSigil of the Empty Throne\nSolitary Confinement\nSoul Snare\nSterling Grove\nWhip Silk\nWild Growth\nWolfwillow Haven\nDecanter of Endless Water\nSol Ring\nBlossoming Sands\nBotanical Plaza\nCanopy Vista\nCommand Tower\nEvolving Wilds\nRadiant Grove\nSelesnya Sanctuary\nTemple of Plenty\n11 Forest\n15 Plains"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-11-sythis-cambios",
+    "nota": "Mejoras y posibles para Sythis (precios Card Kingdom)",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Verduran Enchantress",
+        "sale": "Generous Visitor",
+        "grupo": "Robo",
+        "porque": "Otra encantadora: robas con cada encantamiento. (CK ~3 USD)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Utopia Sprawl",
+        "sale": "Soul Snare",
+        "grupo": "Maná",
+        "porque": "Aura de 1 maná que duplica un Forest. (CK ~2,8)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Trace of Abundance",
+        "sale": "Whip Silk",
+        "grupo": "Maná",
+        "porque": "Aura barata: el terreno da un maná extra de cualquier color y tiene shroud. (CK ~1,3)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Nyx Lotus",
+        "sale": "Kami of Transience",
+        "grupo": "Maná",
+        "porque": "Da tanto maná como tu devoción al verde o al blanco: en este mazo, muchísimo. (CK ~6,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Mirari's Wake",
+        "sale": "Brilliant Restoration",
+        "grupo": "Motor",
+        "porque": "Duplica el maná de tus tierras y les da +1/+1 a tus criaturas. Brilliant Restoration cuesta 8. (CK ~6)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Sphere of Safety",
+        "sale": "Defenders of Humanity",
+        "grupo": "Protección",
+        "porque": "Los rivales pagan por cada encantamiento tuyo para atacarte: con este mazo es casi imposible. (CK ~6,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Enduring Innocence",
+        "sale": "Starnheim Courser",
+        "grupo": "Robo",
+        "porque": "Robas cuando entran criaturas pequeñas, y vuelve como encantamiento al morir. (CK ~5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Kor Spiritdancer",
+        "sale": "Moon-Blessed Cleric",
+        "grupo": "Robo",
+        "porque": "Robas con cada aura y crece +2/+2 por aura. (CK ~1,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Elspeth Conquers Death",
+        "sale": "Winds of Rath",
+        "grupo": "Remoción",
+        "porque": "Exilia lo más caro del rival y luego reanima algo tuyo. (CK ~1,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Snake Umbra",
+        "sale": "Chains of Custody",
+        "grupo": "Robo",
+        "porque": "Robas cada vez que la criatura encantada hace daño, y la protege. (CK ~2)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Sunpetal Grove",
+        "sale": "Plains",
+        "grupo": "Tierras",
+        "porque": "Tierra de dos colores sin entrar girada. (CK ~0,7)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Scattered Groves",
+        "sale": "Plains",
+        "grupo": "Tierras",
+        "porque": "Tierra de dos colores que se puede ciclar. (CK ~0,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Fortified Village",
+        "sale": "Plains",
+        "grupo": "Tierras",
+        "porque": "Tierra de dos colores. (CK ~0,5)",
+        "estado": "need"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Argothian Enchantress",
+        "porque": "La mejor encantadora: robas con cada encantamiento y tiene shroud. (CK ~75)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Femeref Enchantress",
+        "porque": "Robas cada vez que un encantamiento va al cementerio. (CK ~13)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Starfield of Nyx",
+        "porque": "Regresa un encantamiento del cementerio cada turno. (CK ~12)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Hall of Heliod's Generosity",
+        "porque": "Tierra que recupera encantamientos. (CK ~18)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Idyllic Tutor",
+        "porque": "Busca el encantamiento que necesites. (CK ~17)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Sanctum of Eternity",
+        "porque": "Tierra que devuelve tu comandante a la mano para relanzarlo. (CK ~14)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Sigarda's Aid",
+        "porque": "Auras con flash y equipos que se pegan solos. (CK ~24)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Aura Shards",
+        "porque": "Cada criatura que entra destruye un artefacto o encantamiento rival. (CK ~21)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Bear Umbra",
+        "porque": "Al atacar, destapa todas tus tierras. (CK ~16)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Doubling Season",
+        "porque": "Duplica fichas y contadores. (CK ~43)"
+      },
+      {
+        "op": "posible",
+        "deck": "sythis",
+        "carta": "Smothering Tithe",
+        "porque": "Tesoros cada vez que un rival roba y no paga 2. (CK ~75)"
+      }
+    ]
   }
 ];

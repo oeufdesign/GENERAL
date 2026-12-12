@@ -113,8 +113,9 @@
     return LOTES.filter(function (l) { return l && l.id && done.indexOf(l.id) < 0; });
   }
   function applyPending() {
-    if (applying || !LOTES.length || !(isAdmin && decksStatus === "ok" && stateLoaded)) return;
-    var lotes = pendingLotes(); if (!lotes.length) return;
+    if (!applying && !LOTES.length) { refreshPrices(); return; }
+    if (applying || !(isAdmin && decksStatus === "ok" && stateLoaded)) return;
+    var lotes = pendingLotes(); if (!lotes.length) { refreshPrices(); return; }
     applying = true; setSync("Aplicando cambios de Claude…");
     // 1) Busca en Scryfall todas las cartas que entran (antes de tocar los datos)
     var names = {};
@@ -146,6 +147,7 @@
       lotes.forEach(function (l) {
         var probs = [];
         (l.ops || []).forEach(function (o) {
+          if (o.op === "borrarMazo") { if (!deckById(o.deck)) probs.push("no existe el mazo " + o.deck); return; }
           if (o.op === "mazo") {
             if ((deckById(o.deck) && o.reemplaza !== o.deck) || RESERVED[o.deck]) probs.push("ya existe un mazo con id " + o.deck);
             if (o.reemplaza && !deckById(o.reemplaza)) probs.push("no existe el mazo a reemplazar " + o.reemplaza);
@@ -170,6 +172,11 @@
         });
         if (probs.length) { bad.push(l.id + " (" + probs.join("; ") + ")"); return; }
         (l.ops || []).forEach(function (o) {
+          if (o.op === "borrarMazo") {
+            var bi = DB.decks.indexOf(deckById(o.deck));
+            if (bi >= 0) { DB.decks.splice(bi, 1); delete state.status[o.deck]; }
+            return;
+          }
           if (o.op === "mazo") {
             var cm = info[o.commander];
             regImg(Object.assign({}, cm, { explicit: true }));
@@ -199,9 +206,78 @@
       if (ok.length) { save(); saveDecks(); } else setSync(bad.length ? "Hay cambios de Claude sin aplicar" : "Sincronizado", !!bad.length);
       claudeMsg = ((ok.length ? "Cambios de Claude aplicados: " + ok.join(", ") + ". " : "") + (bad.length ? "No se aplicaron (revisa data/cambios.js): " + bad.join(" · ") + ". " : "") + (missing.length ? "Cartas que no encontré: " + missing.join(" · ") : ""));
       setTimeout(function () { claudeMsg = ""; }, 120000);
+      setTimeout(refreshPrices, 1500);
       if (bad.length) try { console.warn("Cambios de Claude sin aplicar:", bad); } catch (e) {}
       render(true);
     }
+  }
+  /* ---------- Precios: Card Kingdom ----------
+     La sesión de dueño/editor descarga la lista pública de Card Kingdom (≈70 MB) como mucho
+     una vez al día, toma la versión normal (no foil) más barata con stock y guarda esos precios
+     en los mazos (Firestore). Invitados y otros dispositivos solo leen lo guardado. */
+  var CK_URL = "https://api.cardkingdom.com/api/v2/pricelist", CK_KEY = "gp-ck-v1", CK_EVERY = 24 * 3600 * 1000;
+  var CK = null, pricing = false;
+  try { var ckRaw = localStorage.getItem(CK_KEY); if (ckRaw) { var ckc = JSON.parse(ckRaw); if (ckc && ckc.m) CK = ckc; } } catch (e) {}
+  function ckPrice(name) {
+    if (!CK || !CK.m || !name) return null;
+    var k = String(name).toLowerCase(), v = CK.m[k];
+    if (v == null && k.indexOf(" // ") > 0) v = CK.m[k.split(" // ")[0]];
+    return v == null ? null : v;
+  }
+  // Solo descarga con wifi/cable confirmado, o en un computador. En celulares sin dato del tipo
+  // de conexión (iPhone/Safari) no descarga: usa los precios que ya guardó otro dispositivo.
+  function canDownloadCK() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (c && c.saveData) return false;
+    if (c && c.type) return c.type === "wifi" || c.type === "ethernet";
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || (window.matchMedia && matchMedia("(pointer: coarse)").matches);
+    return !mobile;
+  }
+  function loadCK() {
+    if (CK && CK.at && Date.now() - CK.at < CK_EVERY) return Promise.resolve(CK);
+    if (!canDownloadCK()) return Promise.reject("sin wifi");
+    setSync("Actualizando precios (Card Kingdom)…");
+    return fetch(CK_URL, { cache: "no-store" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
+      var best = {};
+      (j.data || []).forEach(function (x) {
+        if (x.is_foil !== "false") return;
+        var pr = +x.price_retail; if (!(pr > 0)) return;
+        var stock = +x.qty_retail > 0, cur;
+        [x.name.toLowerCase()].concat(x.name.indexOf(" // ") > 0 ? [x.name.split(" // ")[0].toLowerCase()] : []).forEach(function (n) {
+          cur = best[n];
+          if (!cur || (stock && !cur[1]) || (stock === cur[1] && pr < cur[0])) best[n] = [pr, stock];
+        });
+      });
+      var m = {}; Object.keys(best).forEach(function (k) { m[k] = best[k][0]; });
+      CK = { at: Date.now(), m: m };
+      try { localStorage.setItem(CK_KEY, JSON.stringify(CK)); } catch (e) {}
+      return CK;
+    });
+  }
+  function repriceDB() {
+    var basic = ckPrice("Plains") || 0.35;
+    function fix(x, name) { var v = ckPrice(name); if (v != null) x.usd = v; }
+    DB.decks.forEach(function (d) {
+      d.changes.forEach(function (g) { g.items.forEach(function (it) { fix(it, it.in); }); });
+      d.optional.forEach(function (o) { fix(o, o.n); });
+      d.side.forEach(function (o) { fix(o, o.n); });
+      if (d.wish) {
+        var t = ckPrice(d.commander) || 0;
+        d.cards.forEach(function (c) { t += (c.q || 1) * (c.basic ? basic : (ckPrice(c.n) || 0)); });
+        d.wishValue = Math.round(t);
+      }
+    });
+    DB.extra.forEach(function (x) { fix(x, x.n); });
+    DB.ckAt = Date.now();
+  }
+  function refreshPrices() {
+    if (pricing || applying || !(isAdmin && decksStatus === "ok")) return;
+    if (DB.ckAt && Date.now() - DB.ckAt < CK_EVERY) return;
+    pricing = true;
+    loadCK().then(function () {
+      pricing = false; repriceDB(); saveDecks(); render(true);
+      claudeMsg = claudeMsg || "Precios actualizados con Card Kingdom (versión normal más barata).";
+    }, function (why) { pricing = false; if (why !== "sin wifi") setSync("No se pudieron actualizar los precios", true); });
   }
   function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
   var pendingMsg = "", claudeMsg = ""; // claudeMsg: resultado de los cambios de Claude, se mantiene visible 2 min
@@ -359,6 +435,7 @@
   function fromCard(c, extra) {
     var name = c.name.split(" // ")[0];
     var p = parseFloat(c.prices && c.prices.usd);
+    var ck = ckPrice(name); if (ck != null) p = ck;
     return Object.assign({ n: name, s: slug(name), img: imgOf(c), usd: isNaN(p) ? -1 : p, g: groupOf(c.type_line), basic: /Basic Land/.test(c.type_line || ""), ci: (c.color_identity || []).join("") }, extra || {});
   }
   // Buscador: autocompletar → impresiones → eliges arte. mode: "card" | "token"
@@ -399,7 +476,7 @@
             r.explicit = true;
             sel.textContent = r.n + (r.pt ? " " + r.pt : "") + " · " + c.set_name;
           } else {
-            if (min !== null) r.usd = min;
+            if (ckPrice(r.n) == null && min !== null) r.usd = min;
             sel.textContent = r.n + " · " + c.set_name + " · " + usd(r.usd);
           }
           cb(r);
