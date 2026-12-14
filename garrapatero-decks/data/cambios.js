@@ -1184,5 +1184,31 @@ window.GP_CAMBIOS = [
         "porque": "Reanima de cualquier cementerio y destruye una criatura o planeswalker. Viene de Jodah. Reemplaza el plan de Blood for Bones."
       }
     ]
+  },
+  {
+    "id": "2026-12-14-sauron-death-a",
+    "nota": "Sauron: sale Phyrexian Delver del plan",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "sauron",
+        "carta": "Phyrexian Delver"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-14-sauron-death-b",
+    "nota": "Sauron: Death Is Irrelevant en lugar de Phyrexian Delver",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Death Is Irrelevant",
+        "sale": "Smaug, Wicked Worm",
+        "grupo": "Más reanimación",
+        "estado": "have",
+        "porque": "Al final de cada turno reanima una criatura de cualquier cementerio como criatura artefacto, y tus criaturas artefacto son indestructibles: sobreviven a tus propios barridos. Reemplaza el plan de Phyrexian Delver."
+      }
+    ]
   }
 ];
