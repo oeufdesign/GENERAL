@@ -52,9 +52,10 @@ Los mazos viven en Firestore, así que Claude **no** los cambia editando `data/d
 - Al dar precios en el chat, usa también Card Kingdom (no Scryfall, que sale más bajo).
 
 ## Brackets
-- Sección "Bracket" en cada mazo (solo dueño/editor): `viewBracket()` en `js/app.js`. Estima el bracket "como está ahora" (cambios En el mazo) y "con todos los cambios", lista Game Changers, destrucción masiva de tierras y turnos extra, y propone cómo subir de nivel con Game Changers en los colores del mazo (botón "+ Posible").
-- Reglas: Game Changers 0 → bracket 2 (1 depende de la intención); 1–3 → 3; 4+ o destrucción masiva de tierras → 4. El 5 (cEDH) y los combos de dos cartas no se detectan solos.
-- Listas desde Scryfall: `is:gamechanger`, `otag:mass-land-denial`, `otag:extra-turn`; guardadas 7 días en localStorage (`gp-br-v1`).
+- Reglas y Game Changers oficiales en `data/brackets.js` (actualización del 14 dic. 2026, con categorías: Disrupción, Tutores, Ventaja de recursos, Maná rápido, Piezas de combo). Cuando Wizards publique otra revisión, actualiza ese archivo (y su `fecha`, que invalida la caché).
+- Estimación (`bracketOf()` en `js/app.js`): sin Game Changers → 2 (el 1 depende de la intención); 1–3 sin maná rápido → 3; 4–6, o 1–3 de maná rápido, o combo de dos cartas (casilla manual `d.combo`), o más de un turno extra → 4; más de 6, más de 3 de maná rápido o destrucción masiva de tierras → 5. Sol Ring no cuenta.
+- Prohibidas: Scryfall `banned:commander` (siempre al día). Se marcan en el mazo y en los avisos del inicio. Destrucción masiva de tierras y turnos extra: `otag:mass-land-denial`, `otag:extra-turn`. Caché 7 días en `gp-br-v2`.
+- "Subir de nivel" muestra Game Changers en los colores del mazo con imagen, texto, categoría y precio Card Kingdom, y botón "+ Posible". Los posibles que son Game Changers llevan una etiqueta.
 
 ## Reglas al hacer cambios
 1. Edita directamente los archivos de esta carpeta. No me pidas que copie y pegue código.

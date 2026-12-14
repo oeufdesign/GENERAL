@@ -285,13 +285,16 @@
     }, function (why) { pricing = false; if (why !== "sin wifi") setSync("No se pudieron actualizar los precios", true); });
   }
   /* ---------- Brackets de Commander ----------
-     Reglas (Commander Brackets, revisión feb. 2026): Game Changers 0 en brackets 1–2, hasta 3 en el 3, sin límite en 4–5;
-     destrucción masiva de tierras solo desde el 4; turnos extra no encadenados en 1–2; combos de dos cartas no tempranos en 3.
-     Listas de Scryfall (is:gamechanger, otag:mass-land-denial, otag:extra-turn), guardadas 7 días en localStorage.
-     Los combos y el bracket 5 (cEDH) no se detectan solos. */
-  var BR_KEY = "gp-br-v1", BR_EVERY = 7 * 24 * 3600 * 1000, BR = null, brLoading = false;
-  var BR_NAMES = { 1: "Exhibition", 2: "Core", 3: "Upgraded", 4: "Optimized", 5: "cEDH" };
-  try { var brRaw = localStorage.getItem(BR_KEY); if (brRaw) BR = JSON.parse(brRaw); } catch (e) {}
+     Reglas y Game Changers: data/brackets.js (actualización oficial del 14 dic. 2026).
+     Prohibidas, destrucción masiva de tierras y turnos extra: Scryfall (banned:commander, otag:mass-land-denial,
+     otag:extra-turn). Todo se guarda 7 días en localStorage. Los combos de dos cartas no se detectan solos:
+     se marcan a mano por mazo (d.combo). */
+  var BRK = window.GP_BRACKETS || { nombres: {}, reglas: {}, gameChangers: {} };
+  var BR_KEY = "gp-br-v2", BR_EVERY = 7 * 24 * 3600 * 1000, BR = null, brLoading = false;
+  var GC = {}; // nombre en minúsculas → categoría
+  Object.keys(BRK.gameChangers).forEach(function (cat) { BRK.gameChangers[cat].forEach(function (n) { GC[n.toLowerCase()] = { n: n, cat: cat }; }); });
+  var FAST = "Maná rápido";
+  try { var brRaw = localStorage.getItem(BR_KEY); if (brRaw) { BR = JSON.parse(brRaw); if (!BR || BR.fecha !== BRK.fecha) BR = null; } } catch (e) {}
   function sfAll(q) {
     var out = [];
     function page(url) {
@@ -302,18 +305,32 @@
     }
     return page(SF + "cards/search?q=" + encodeURIComponent(q));
   }
+  function cardText(c) { return c.oracle_text || (c.card_faces || []).map(function (f) { return f.oracle_text; }).join(" // ") || ""; }
   function loadBR() {
     if (brLoading || (BR && BR.at && Date.now() - BR.at < BR_EVERY)) return;
     brLoading = true;
-    var res = { at: Date.now(), gc: {}, mld: {}, xt: {} };
-    function put(key) { return function (list) { list.forEach(function (c) { res[key][c.name.split(" // ")[0].toLowerCase()] = { n: c.name.split(" // ")[0], ci: (c.color_identity || []).join(""), usd: parseFloat(c.prices && c.prices.usd) || null }; }); }; }
-    sfAll("is:gamechanger").then(put("gc"))
-      .then(function () { return sfAll("otag:mass-land-denial").then(put("mld")); })
-      .then(function () { return sfAll("otag:extra-turn").then(put("xt")); })
+    var res = { at: Date.now(), fecha: BRK.fecha, gc: {}, ban: {}, mld: {}, xt: {} };
+    function names(key) { return function (list) { list.forEach(function (c) { res[key][c.name.split(" // ")[0].toLowerCase()] = c.name.split(" // ")[0]; }); }; }
+    var gcNames = Object.keys(GC).map(function (k) { return GC[k].n; });
+    var chunks = []; for (var i = 0; i < gcNames.length; i += 75) chunks.push(gcNames.slice(i, i + 75));
+    var p = Promise.resolve();
+    chunks.forEach(function (ch) {
+      p = p.then(function () {
+        return sf("cards/collection", { identifiers: ch.map(function (n) { return { name: n }; }) }, 3).then(function (r) {
+          r.data.forEach(function (c) {
+            var n = c.name.split(" // ")[0], g = GC[n.toLowerCase()] || GC[c.name.toLowerCase()];
+            res.gc[n.toLowerCase()] = { n: n, cat: g ? g.cat : "", ci: (c.color_identity || []).join(""), img: imgOf(c, "small"), txt: cardText(c), usd: parseFloat(c.prices && c.prices.usd) || null, cost: c.mana_cost || (c.card_faces && c.card_faces[0].mana_cost) || "" };
+          });
+        });
+      });
+    });
+    p.then(function () { return sfAll("banned:commander").then(names("ban")); })
+      .then(function () { return sfAll("otag:mass-land-denial").then(names("mld")); })
+      .then(function () { return sfAll("otag:extra-turn").then(names("xt")); })
       .then(function () { BR = res; brLoading = false; try { localStorage.setItem(BR_KEY, JSON.stringify(BR)); } catch (e) {} render(true); },
         function () { brLoading = false; });
   }
-  // Lista de nombres del mazo: "final" (con todos los cambios) o "actual" (solo cambios ya en el mazo)
+  // Lista del mazo: "final" (con todos los cambios) o "actual" (solo cambios ya En el mazo)
   function deckNames(d, actual) {
     var names = {};
     d.cards.forEach(function (c) { if (!c.basic) names[c.n] = 1; });
@@ -321,39 +338,69 @@
     if (actual) items(d).forEach(function (it) { if (stOf(d, it) !== "done") { delete names[it.in]; if (it.out) names[it.out] = 1; } });
     return Object.keys(names);
   }
-  function bracketOf(names) {
-    if (!BR) return null;
-    var gc = [], mld = [], xt = [];
-    names.forEach(function (n) { var k = n.toLowerCase(); if (BR.gc[k]) gc.push(n); if (BR.mld[k]) mld.push(n); if (BR.xt[k]) xt.push(n); });
-    var b = mld.length || gc.length > 3 ? 4 : gc.length ? 3 : 2;
-    return { b: b, gc: gc, mld: mld, xt: xt };
+  function bracketOf(d, names) {
+    var gc = [], fast = [], mld = [], xt = [], ban = [];
+    names.forEach(function (n) {
+      var k = n.toLowerCase();
+      if (GC[k]) { gc.push(n); if (GC[k].cat === FAST) fast.push(n); }
+      if (BR) { if (BR.mld[k]) mld.push(n); if (BR.xt[k]) xt.push(n); if (BR.ban[k]) ban.push(n); }
+    });
+    var combo = !!d.combo, why = [];
+    var b = gc.length ? 3 : 2;
+    if (gc.length > 3) why.push("más de 3 Game Changers");
+    if (fast.length) why.push("Game Changers de maná rápido");
+    if (combo) why.push("combo de dos cartas");
+    if (xt.length > 1) why.push("más de un turno extra");
+    if (why.length) b = 4;
+    var why5 = [];
+    if (mld.length) why5.push("destrucción masiva de tierras");
+    if (gc.length > 6) why5.push("más de 6 Game Changers");
+    if (fast.length > 3) why5.push("más de 3 de maná rápido");
+    if (why5.length) { b = 5; why = why5; }
+    return { b: b, gc: gc, fast: fast, mld: mld, xt: xt, ban: ban, combo: combo, why: why };
   }
-  function brTag(b) { return '<span class="br br' + b + '">Bracket ' + b + " · " + BR_NAMES[b] + "</span>"; }
+  function brName(b) { return BRK.nombres[b] || ""; }
+  function brTag(b) { return '<span class="br br' + b + '">Bracket ' + b + " · " + brName(b) + "</span>"; }
   function inColors(ci, colors) { colors = String(colors || ""); return String(ci || "").split("").every(function (c) { return colors.indexOf(c) >= 0; }); }
+  function bannedIn(d) { if (!BR) return []; return deckNames(d, false).filter(function (n) { return BR.ban[n.toLowerCase()]; }); }
+  function brCard(d, c, opt) {
+    var price = ckPrice(c.n); if (price == null) price = c.usd;
+    return '<li class="brc"' + zm(slug(c.n), c.n) + ">" + (c.img ? '<img src="' + esc(c.img) + '" alt="" loading="lazy" width="146" height="204">' : "") +
+      '<div><b>' + esc(c.n) + '</b><small class="cat">' + esc(c.cat) + " · " + usd(price) + "</small><p>" + esc(c.txt).slice(0, 260) + (c.txt.length > 260 ? "…" : "") + "</p>" +
+      (opt ? '<small class="ok">En posibles</small>' : act("br-opt", ' data-deck="' + esc(d.id) + '" data-card="' + esc(c.n) + '"', "+ Posible")) + "</div></li>";
+  }
   function viewBracket(d) {
-    if (!BR) { loadBR(); return "<section>" + secH("Bracket", "") + '<p class="grp-sub">Cargando la lista de Game Changers de Scryfall…</p></section>'; }
     loadBR();
-    var now = bracketOf(deckNames(d, true)), fin = bracketOf(deckNames(d, false));
+    var now = bracketOf(d, deckNames(d, true)), fin = bracketOf(d, deckNames(d, false));
     function lst(t, arr) { return arr.length ? "<p><b>" + t + ":</b> " + arr.map(esc).join(", ") + "</p>" : ""; }
-    var h = '<div class="br-now"><div><span class="lbl">Como está ahora</span>' + brTag(now.b) + '</div><div><span class="lbl">Con todos los cambios</span>' + brTag(fin.b) + "</div></div>" +
-      '<div class="br-detail">' + lst("Game Changers (" + fin.gc.length + ")", fin.gc) + lst("Destrucción masiva de tierras", fin.mld) + lst("Turnos extra", fin.xt) +
-      (fin.xt.length >= 3 ? '<p class="flag">Tienes ' + fin.xt.length + " cartas de turno extra: en bracket 2 no deben encadenarse.</p>" : "") +
-      '<p class="grp-sub">Los combos de dos cartas no se detectan solos: en el 3 no deben ganar temprano; en el 4 se permiten. El bracket 1 depende de la intención del mazo y el 5 (cEDH) de que esté optimizado para ganar lo antes posible.</p></div>';
+    var h = (fin.ban.length ? '<div class="alert"><b>Prohibida en Commander:</b> ' + fin.ban.map(esc).join(", ") + ". Hay que sacarla del mazo.</div>" : "") +
+      '<div class="br-now"><div><span class="lbl">Como está ahora</span>' + brTag(now.b) + '</div><div><span class="lbl">Con todos los cambios</span>' + brTag(fin.b) + "</div></div>" +
+      '<p class="grp-sub">' + esc(BRK.reglas[fin.b] || "") + (fin.why.length ? " <b>Por qué:</b> " + fin.why.join(", ") + "." : "") + "</p>" +
+      '<div class="br-detail">' + lst("Game Changers (" + fin.gc.length + ")", fin.gc.map(function (n) { return n + " (" + GC[n.toLowerCase()].cat + ")"; })) +
+      lst("Destrucción masiva de tierras", fin.mld) + lst("Turnos extra", fin.xt) +
+      '<label class="chk">' + (isAdmin ? '<input type="checkbox" data-brcombo="' + esc(d.id) + '"' + (d.combo ? " checked" : "") + ">" : "") + " Este mazo tiene un combo de dos cartas (los combos no se detectan solos)</label>" +
+      (!BR ? '<p class="grp-sub">Cargando prohibidas, destrucción de tierras y turnos extra desde Scryfall…</p>' : "") + "</div>";
     // Subir de nivel
     var have = {}; deckNames(d, false).forEach(function (n) { have[n.toLowerCase()] = 1; });
     var opt = {}; d.optional.forEach(function (o) { opt[o.n.toLowerCase()] = 1; });
-    var cands = Object.keys(BR.gc).map(function (k) { return BR.gc[k]; }).filter(function (c) { return !have[c.n.toLowerCase()] && inColors(c.ci, d.colors); })
-      .map(function (c) { var v = ckPrice(c.n); return { n: c.n, usd: v != null ? v : c.usd }; })
-      .sort(function (a, b) { return (a.usd == null ? 1e9 : a.usd) - (b.usd == null ? 1e9 : b.usd); });
-    var up = "", next = fin.b + 1;
-    if (fin.b <= 2) up = "<p>Para que sea <b>bracket 3 sí o sí</b>: mete <b>de 1 a 3 Game Changers</b> (y sin destrucción masiva de tierras). Con uno solo ya deja de ser bracket 2.</p>";
-    else if (fin.b === 3) up = "<p>Para que sea <b>bracket 4 sí o sí</b>: mete <b>" + (4 - fin.gc.length) + " Game Changer" + (4 - fin.gc.length > 1 ? "s" : "") + " más</b> (4 o más en total), o destrucción masiva de tierras, o un combo de dos cartas que gane temprano.</p>";
-    else up = "<p>Ya es <b>bracket 4</b>. El 5 (cEDH) no se alcanza por reglas: es una lista afinada para ganar lo antes posible (maná rápido, tutores, combos compactos e interacción barata).</p>";
-    var down = fin.gc.length ? "<p>Para bajar a " + (fin.gc.length > 3 ? "bracket 3 deja máximo 3" : "bracket 2 saca los " + fin.gc.length) + " Game Changers: " + fin.gc.map(esc).join(", ") + ".</p>" : "";
-    var candHtml = next <= 4 && cands.length ? '<p class="lbl" style="margin-top:10px">Game Changers en tus colores (precio Card Kingdom)</p><ul class="br-cands">' + cands.slice(0, 12).map(function (c) {
-      return "<li><span>" + esc(c.n) + ' <small>' + usd(c.usd) + "</small></span>" + (opt[c.n.toLowerCase()] ? '<small class="ok">en posibles</small>' : act("br-opt", ' data-deck="' + esc(d.id) + '" data-card="' + esc(c.n) + '"', "+ Posible")) + "</li>";
-    }).join("") + "</ul>" : "";
-    return "<section>" + secH("Bracket", "estimado") + h + "<h3 class=\"br-h\">Subir de nivel</h3>" + up + candHtml + down + "</section>";
+    var pool = BR ? Object.keys(BR.gc).map(function (k) { return BR.gc[k]; }).filter(function (c) { return !have[c.n.toLowerCase()] && inColors(c.ci, d.colors); }) : [];
+    function byPrice(a, b) { var x = ckPrice(a.n), y = ckPrice(b.n); x = x == null ? (a.usd || 1e9) : x; y = y == null ? (b.usd || 1e9) : y; return x - y; }
+    var up = "", cands = [];
+    if (fin.b <= 2) {
+      up = "<p>Para que sea <b>bracket 3 (" + brName(3) + ") sí o sí</b>: mete <b>de 1 a 3 Game Changers que no sean de maná rápido</b>. Sigue sin combos de dos cartas, sin más de un turno extra y sin destrucción masiva de tierras.</p>";
+      cands = pool.filter(function (c) { return c.cat !== FAST; });
+    } else if (fin.b === 3) {
+      var f4 = 4 - fin.gc.length;
+      up = "<p>Para que sea <b>bracket 4 (" + brName(4) + ") sí o sí</b>, cualquiera de estas: mete <b>" + f4 + " Game Changer" + (f4 > 1 ? "s" : "") + " más</b> (4 a 6 en total), o <b>uno de maná rápido</b> (máximo 3), o un <b>combo de dos cartas</b>, o <b>más de un turno extra</b>. Sin destrucción masiva de tierras.</p>";
+      cands = pool;
+    } else if (fin.b === 4) {
+      up = "<p>Para el <b>bracket 5 (" + brName(5) + ")</b> no hay mínimo: es sin restricciones. Pasa a 5 con más de 6 Game Changers, más de 3 de maná rápido o destrucción masiva de tierras.</p>";
+      cands = pool;
+    } else up = "<p>Ya está en el bracket más alto.</p>";
+    var down = "";
+    if (fin.b >= 3 && fin.gc.length) down = "<p>Para bajar: en bracket 2 no puede haber Game Changers (" + fin.gc.map(esc).join(", ") + ")" + (fin.b >= 4 ? "; en bracket 3 máximo 3 y ninguno de maná rápido" : "") + ".</p>";
+    var candHtml = cands.length ? '<p class="lbl" style="margin-top:10px">Game Changers en los colores del mazo (precio Card Kingdom)</p><ul class="br-cands">' + cands.sort(byPrice).slice(0, 12).map(function (c) { return brCard(d, c, opt[c.n.toLowerCase()]); }).join("") + "</ul>" : "";
+    return "<section>" + secH("Bracket", "reglas del " + esc(BRK.fecha || "")) + h + '<h3 class="br-h">Subir de nivel</h3>' + up + candHtml + down + "</section>";
   }
   function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
   var pendingMsg = "", claudeMsg = ""; // claudeMsg: resultado de los cambios de Claude, se mantiene visible 2 min
@@ -804,6 +851,12 @@
     if (e.target.closest("a")) return;
     zoomDlg.close();
   });
+  document.addEventListener("change", function (e) {
+    var cb = e.target.closest && e.target.closest("[data-brcombo]"); if (!cb || !isAdmin) return;
+    var d = deckById(cb.dataset.brcombo); if (!d) return;
+    if (cb.checked) d.combo = true; else delete d.combo;
+    saveDecks(); render(true);
+  });
   document.addEventListener("keydown", function (e) {
     if (!zoomDlg.open) return;
     if (e.key === "ArrowLeft") showZoom(zoomI - 1);
@@ -929,6 +982,8 @@
     var al = "";
     if (dupes.length) al += '<div class="alert"><b>' + dupes.length + " carta" + (dupes.length > 1 ? "s" : "") + " por comprar ya las tienes en otro mazo</b> (" + dupes.slice(0, 4).map(function (x) { return esc(x.it.in); }).join(", ") + (dupes.length > 4 ? "…" : "") + '). Decide si las mueves o compras otra copia. <a href="#compartidas">Ver detalle</a></div>';
     if (conflicts.length) al += '<div class="alert"><b>' + conflicts.length + " carta" + (conflicts.length > 1 ? "s" : "") + ' están en varios mazos</b> y con las copias que marcaste no alcanzan para tenerlos armados a la vez. <a href="#compartidas">Revisar copias</a></div>';
+    loadBR();
+    DECKS.forEach(function (d) { var bn = bannedIn(d); if (bn.length) al += '<div class="alert"><b>' + esc(d.title) + " tiene una carta prohibida en Commander:</b> " + bn.map(esc).join(", ") + '. <a href="#' + d.id + '">Ver mazo</a></div>'; });
     if (!al) al = '<div class="alert ok">No hay cartas en conflicto entre mazos.</div>';
     return '<section class="intro"><span class="tape">Archivo personal</span><h1>Los mazos</h1><p class="lede">Cada mazo con sus cambios, lo que falta comprar y los tokens. Todo lo que marques o agregues se guarda ' + (hasFb ? "en la nube y lo ves igual desde cualquier dispositivo." : "en este navegador.") + '</p><p class="msg" id="cloud-msg" aria-live="polite"></p></section>' +
       '<section>' + secH("Mazos", DECKS.length + " en el archivo") + '<div class="deck-grid" style="margin-top:16px">' + cards + "</div></section>" +
@@ -956,7 +1011,7 @@
       var btns = kind === "opt"
         ? act("opt-change", da(d, o.n), "Pasar a cambio") + act("opt-side", da(d, o.n), "A sideboard") + act("del-opt", da(d, o.n), "Quitar", "ed danger")
         : act("side-change", da(d, o.n), "Pasar a cambio") + act("side-opt", da(d, o.n), "A posibles") + act("del-side", da(d, o.n), "Quitar", "ed danger");
-      return '<figure class="tk"' + zm(o.s, o.n) + '><img src="' + src(o.s) + '" alt="' + esc(o.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(o.n) + "</b>" + (o.why ? "<span>" + esc(o.why) + "</span>" : "") + '<span class="price">' + usd(o.usd) + "</span>" + (isAdmin ? '<span class="edrow">' + btns + "</span>" : "") + "</figcaption></figure>";
+      return '<figure class="tk"' + zm(o.s, o.n) + '><img src="' + src(o.s) + '" alt="' + esc(o.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(o.n) + "</b>" + (GC[o.n.toLowerCase()] ? '<span class="flag">Game Changer · ' + esc(GC[o.n.toLowerCase()].cat) + "</span>" : "") + (o.why ? "<span>" + esc(o.why) + "</span>" : "") + '<span class="price">' + usd(o.usd) + "</span>" + (isAdmin ? '<span class="edrow">' + btns + "</span>" : "") + "</figcaption></figure>";
     }).join("") + "</div>";
   }
 
