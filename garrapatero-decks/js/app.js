@@ -161,6 +161,8 @@
             if (!info[o.entra]) probs.push(o.entra + ": no la encontré en Scryfall");
             if (changeFor(d, o.entra)) probs.push(o.entra + ": ya tiene un cambio en " + d.title);
             if (o.sale && !d.cards.some(function (c) { return c.n === o.sale; })) probs.push(o.sale + ": no está en " + d.title);
+          } else if (o.op === "quitarPosible") {
+            if (!d.optional.some(function (x) { return x.n === o.carta; })) probs.push(o.carta + ": no está en posibles de " + d.title);
           } else if (o.op === "posible") {
             if (!info[o.carta]) probs.push(o.carta + ": no la encontré en Scryfall");
             else if (d.optional.some(function (x) { return x.n === info[o.carta].n; })) probs.push(o.carta + ": ya está en posibles de " + d.title);
@@ -194,6 +196,8 @@
             var r = info[o.entra]; regImg(r);
             var outCard = o.sale ? d.cards.filter(function (c) { return c.n === o.sale; })[0] : null;
             addChange(d, { in: r.n, is: r.s, out: o.sale || null, os: outCard ? outCard.s : null, why: o.porque || "", usd: r.usd, st: o.estado || "need", ig: r.g || "Otros" }, o.grupo || "Cambios de Claude");
+          } else if (o.op === "quitarPosible") {
+            var qi = d.optional.findIndex(function (x) { return x.n === o.carta; }); if (qi >= 0) d.optional.splice(qi, 1);
           } else if (o.op === "posible") {
             var pc = info[o.carta]; regImg(pc);
             d.optional.push({ n: pc.n, s: pc.s, why: o.porque || "", usd: pc.usd, g: o.grupo || pc.g });

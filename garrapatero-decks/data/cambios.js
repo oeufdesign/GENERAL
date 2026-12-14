@@ -1210,5 +1210,65 @@ window.GP_CAMBIOS = [
         "porque": "Al final de cada turno reanima una criatura de cualquier cementerio como criatura artefacto, y tus criaturas artefacto son indestructibles: sobreviven a tus propios barridos. Reemplaza el plan de Phyrexian Delver."
       }
     ]
+  },
+  {
+    "id": "2026-12-14-riku-rite-bivouac",
+    "nota": "Riku: Rite of Replication y Frontier Bivouac ya están en el mazo (estaban en posibles)",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "riku",
+        "carta": "Rite of Replication"
+      },
+      {
+        "op": "quitarPosible",
+        "deck": "riku",
+        "carta": "Frontier Bivouac"
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Rite of Replication",
+        "sale": "Hydra Omnivore",
+        "grupo": "Criaturas para copiar",
+        "estado": "done",
+        "porque": "Copia una criatura; con kicker, cinco copias. Riku también copia el hechizo."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Frontier Bivouac",
+        "sale": "Rupture Spire",
+        "grupo": "Ya hecho",
+        "estado": "done",
+        "porque": "Tierra de los tres colores que no cobra maná extra al entrar."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-14-riku-saboteur-a",
+    "nota": "Riku: sale Mystic Snake del plan",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "riku",
+        "carta": "Mystic Snake"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-14-riku-saboteur-b",
+    "nota": "Riku: Dominion Saboteur por Colossal Might, ya en el mazo",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Dominion Saboteur",
+        "sale": "Colossal Might",
+        "grupo": "Criaturas para copiar",
+        "estado": "done",
+        "porque": "Clon: entra como copia de cualquier criatura o artefacto (no legendaria) con sus contadores. Repite efectos al entrar y Riku lo duplica. Reemplaza el plan de Mystic Snake."
+      }
+    ]
   }
 ];
