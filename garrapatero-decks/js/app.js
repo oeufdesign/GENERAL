@@ -400,7 +400,10 @@
     var down = "";
     if (fin.b >= 3 && fin.gc.length) down = "<p>Para bajar: en bracket 2 no puede haber Game Changers (" + fin.gc.map(esc).join(", ") + ")" + (fin.b >= 4 ? "; en bracket 3 máximo 3 y ninguno de maná rápido" : "") + ".</p>";
     var candHtml = cands.length ? '<p class="lbl" style="margin-top:10px">Game Changers en los colores del mazo (precio Card Kingdom)</p><ul class="br-cands">' + cands.sort(byPrice).slice(0, 12).map(function (c) { return brCard(d, c, opt[c.n.toLowerCase()]); }).join("") + "</ul>" : "";
-    return "<section>" + secH("Bracket", "reglas del " + esc(BRK.fecha || "")) + h + '<h3 class="br-h">Subir de nivel</h3>' + up + candHtml + down + "</section>";
+    return {
+      top: "<section>" + secH("Bracket", "reglas del " + esc(BRK.fecha || "")) + h + '<p class="grp-sub"><a href="#' + esc(d.id) + '-subir" data-scroll="br-up">Ver cómo subir de nivel ↓</a></p></section>',
+      up: '<section id="br-up">' + secH("Subir de bracket", "actual: " + fin.b + " · " + esc(brName(fin.b))) + up + candHtml + down + "</section>"
+    };
   }
   function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
   var pendingMsg = "", claudeMsg = ""; // claudeMsg: resultado de los cambios de Claude, se mantiene visible 2 min
@@ -851,6 +854,10 @@
     if (e.target.closest("a")) return;
     zoomDlg.close();
   });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-scroll]"); if (!a) return;
+    e.preventDefault(); var t = document.getElementById(a.dataset.scroll); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   document.addEventListener("change", function (e) {
     var cb = e.target.closest && e.target.closest("[data-brcombo]"); if (!cb || !isAdmin) return;
     var d = deckById(cb.dataset.brcombo); if (!d) return;
@@ -1043,7 +1050,8 @@
     }).join("") + "</div></section>";
     var opt = "<section>" + secH("Posibles", d.optional.length + "", act("add-opt", da(d), "+ Posible")) + listCards(d, d.optional, "opt") + "</section>";
     var side = "<section>" + secH("Sideboard", d.side.length + "", act("add-side", da(d), "+ Sideboard")) + listCards(d, d.side, "side") + "</section>";
-    return head + viewBracket(d) + pend + ch + full + toks + opt + side;
+    var br = viewBracket(d);
+    return head + br.top + pend + ch + full + br.up + toks + opt + side;
   }
   function fullDeck(d) {
     var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];
