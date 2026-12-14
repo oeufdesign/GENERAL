@@ -1102,5 +1102,87 @@ window.GP_CAMBIOS = [
         "porque": "Tesoros cada vez que un rival roba y no paga 2. (CK ~75)"
       }
     ]
+  },
+  {
+    "id": "2026-12-14-deshacer",
+    "nota": "Deshace cambios que en físico quedaron distintos (Jodah y Sauron)",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "jodah",
+        "carta": "Swords to Plowshares"
+      },
+      {
+        "op": "quitar",
+        "deck": "jodah",
+        "carta": "Zacama, Primal Calamity"
+      },
+      {
+        "op": "quitar",
+        "deck": "sauron",
+        "carta": "Victimize"
+      },
+      {
+        "op": "quitar",
+        "deck": "sauron",
+        "carta": "Phyrexian Delver"
+      },
+      {
+        "op": "quitar",
+        "deck": "sauron",
+        "carta": "Blood for Bones"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-14-ajustes",
+    "nota": "Jodah: Anguished Unmaking, Swords por Yawgmoth's, Zacama por Piru. Sauron: Delver y Yawgmoth's en lugar de Victimize y Blood for Bones",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Anguished Unmaking",
+        "sale": "Mortify",
+        "grupo": "Interacción",
+        "estado": "done",
+        "porque": "Exilia cualquier permanente que no sea tierra; Mortify solo destruía criaturas o encantamientos."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Swords to Plowshares",
+        "sale": "Yawgmoth's Vile Offering",
+        "grupo": "Interacción",
+        "estado": "done",
+        "porque": "Remoción de 1 maná. Yawgmoth's pasa a Sauron."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Zacama, Primal Calamity",
+        "sale": "Piru, the Volatile",
+        "grupo": "Remate grande",
+        "estado": "have",
+        "porque": "Remate legendario de 9 que destapa tus tierras y destruye cosas. Piru cuesta 8 y pide RWB cada mantenimiento. Odric se queda."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Phyrexian Delver",
+        "sale": "Smaug, Wicked Worm",
+        "grupo": "Más reanimación",
+        "estado": "need",
+        "porque": "Al entrar reanima la criatura que quieras de tu cementerio. Reemplaza el plan de Victimize."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Yawgmoth's Vile Offering",
+        "sale": "Rampaging War Mammoth",
+        "grupo": "Más reanimación",
+        "estado": "have",
+        "porque": "Reanima de cualquier cementerio y destruye una criatura o planeswalker. Viene de Jodah. Reemplaza el plan de Blood for Bones."
+      }
+    ]
   }
 ];

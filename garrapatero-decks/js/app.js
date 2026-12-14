@@ -284,6 +284,77 @@
       claudeMsg = claudeMsg || "Precios actualizados con Card Kingdom (versión normal más barata).";
     }, function (why) { pricing = false; if (why !== "sin wifi") setSync("No se pudieron actualizar los precios", true); });
   }
+  /* ---------- Brackets de Commander ----------
+     Reglas (Commander Brackets, revisión feb. 2026): Game Changers 0 en brackets 1–2, hasta 3 en el 3, sin límite en 4–5;
+     destrucción masiva de tierras solo desde el 4; turnos extra no encadenados en 1–2; combos de dos cartas no tempranos en 3.
+     Listas de Scryfall (is:gamechanger, otag:mass-land-denial, otag:extra-turn), guardadas 7 días en localStorage.
+     Los combos y el bracket 5 (cEDH) no se detectan solos. */
+  var BR_KEY = "gp-br-v1", BR_EVERY = 7 * 24 * 3600 * 1000, BR = null, brLoading = false;
+  var BR_NAMES = { 1: "Exhibition", 2: "Core", 3: "Upgraded", 4: "Optimized", 5: "cEDH" };
+  try { var brRaw = localStorage.getItem(BR_KEY); if (brRaw) BR = JSON.parse(brRaw); } catch (e) {}
+  function sfAll(q) {
+    var out = [];
+    function page(url) {
+      return fetch(url, { headers: { Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (j) {
+        out = out.concat(j.data || []);
+        return j.has_more && j.next_page ? wait(120).then(function () { return page(j.next_page); }) : out;
+      });
+    }
+    return page(SF + "cards/search?q=" + encodeURIComponent(q));
+  }
+  function loadBR() {
+    if (brLoading || (BR && BR.at && Date.now() - BR.at < BR_EVERY)) return;
+    brLoading = true;
+    var res = { at: Date.now(), gc: {}, mld: {}, xt: {} };
+    function put(key) { return function (list) { list.forEach(function (c) { res[key][c.name.split(" // ")[0].toLowerCase()] = { n: c.name.split(" // ")[0], ci: (c.color_identity || []).join(""), usd: parseFloat(c.prices && c.prices.usd) || null }; }); }; }
+    sfAll("is:gamechanger").then(put("gc"))
+      .then(function () { return sfAll("otag:mass-land-denial").then(put("mld")); })
+      .then(function () { return sfAll("otag:extra-turn").then(put("xt")); })
+      .then(function () { BR = res; brLoading = false; try { localStorage.setItem(BR_KEY, JSON.stringify(BR)); } catch (e) {} render(true); },
+        function () { brLoading = false; });
+  }
+  // Lista de nombres del mazo: "final" (con todos los cambios) o "actual" (solo cambios ya en el mazo)
+  function deckNames(d, actual) {
+    var names = {};
+    d.cards.forEach(function (c) { if (!c.basic) names[c.n] = 1; });
+    if (d.commander) names[d.commander] = 1;
+    if (actual) items(d).forEach(function (it) { if (stOf(d, it) !== "done") { delete names[it.in]; if (it.out) names[it.out] = 1; } });
+    return Object.keys(names);
+  }
+  function bracketOf(names) {
+    if (!BR) return null;
+    var gc = [], mld = [], xt = [];
+    names.forEach(function (n) { var k = n.toLowerCase(); if (BR.gc[k]) gc.push(n); if (BR.mld[k]) mld.push(n); if (BR.xt[k]) xt.push(n); });
+    var b = mld.length || gc.length > 3 ? 4 : gc.length ? 3 : 2;
+    return { b: b, gc: gc, mld: mld, xt: xt };
+  }
+  function brTag(b) { return '<span class="br br' + b + '">Bracket ' + b + " · " + BR_NAMES[b] + "</span>"; }
+  function inColors(ci, colors) { colors = String(colors || ""); return String(ci || "").split("").every(function (c) { return colors.indexOf(c) >= 0; }); }
+  function viewBracket(d) {
+    if (!BR) { loadBR(); return "<section>" + secH("Bracket", "") + '<p class="grp-sub">Cargando la lista de Game Changers de Scryfall…</p></section>'; }
+    loadBR();
+    var now = bracketOf(deckNames(d, true)), fin = bracketOf(deckNames(d, false));
+    function lst(t, arr) { return arr.length ? "<p><b>" + t + ":</b> " + arr.map(esc).join(", ") + "</p>" : ""; }
+    var h = '<div class="br-now"><div><span class="lbl">Como está ahora</span>' + brTag(now.b) + '</div><div><span class="lbl">Con todos los cambios</span>' + brTag(fin.b) + "</div></div>" +
+      '<div class="br-detail">' + lst("Game Changers (" + fin.gc.length + ")", fin.gc) + lst("Destrucción masiva de tierras", fin.mld) + lst("Turnos extra", fin.xt) +
+      (fin.xt.length >= 3 ? '<p class="flag">Tienes ' + fin.xt.length + " cartas de turno extra: en bracket 2 no deben encadenarse.</p>" : "") +
+      '<p class="grp-sub">Los combos de dos cartas no se detectan solos: en el 3 no deben ganar temprano; en el 4 se permiten. El bracket 1 depende de la intención del mazo y el 5 (cEDH) de que esté optimizado para ganar lo antes posible.</p></div>';
+    // Subir de nivel
+    var have = {}; deckNames(d, false).forEach(function (n) { have[n.toLowerCase()] = 1; });
+    var opt = {}; d.optional.forEach(function (o) { opt[o.n.toLowerCase()] = 1; });
+    var cands = Object.keys(BR.gc).map(function (k) { return BR.gc[k]; }).filter(function (c) { return !have[c.n.toLowerCase()] && inColors(c.ci, d.colors); })
+      .map(function (c) { var v = ckPrice(c.n); return { n: c.n, usd: v != null ? v : c.usd }; })
+      .sort(function (a, b) { return (a.usd == null ? 1e9 : a.usd) - (b.usd == null ? 1e9 : b.usd); });
+    var up = "", next = fin.b + 1;
+    if (fin.b <= 2) up = "<p>Para que sea <b>bracket 3 sí o sí</b>: mete <b>de 1 a 3 Game Changers</b> (y sin destrucción masiva de tierras). Con uno solo ya deja de ser bracket 2.</p>";
+    else if (fin.b === 3) up = "<p>Para que sea <b>bracket 4 sí o sí</b>: mete <b>" + (4 - fin.gc.length) + " Game Changer" + (4 - fin.gc.length > 1 ? "s" : "") + " más</b> (4 o más en total), o destrucción masiva de tierras, o un combo de dos cartas que gane temprano.</p>";
+    else up = "<p>Ya es <b>bracket 4</b>. El 5 (cEDH) no se alcanza por reglas: es una lista afinada para ganar lo antes posible (maná rápido, tutores, combos compactos e interacción barata).</p>";
+    var down = fin.gc.length ? "<p>Para bajar a " + (fin.gc.length > 3 ? "bracket 3 deja máximo 3" : "bracket 2 saca los " + fin.gc.length) + " Game Changers: " + fin.gc.map(esc).join(", ") + ".</p>" : "";
+    var candHtml = next <= 4 && cands.length ? '<p class="lbl" style="margin-top:10px">Game Changers en tus colores (precio Card Kingdom)</p><ul class="br-cands">' + cands.slice(0, 12).map(function (c) {
+      return "<li><span>" + esc(c.n) + ' <small>' + usd(c.usd) + "</small></span>" + (opt[c.n.toLowerCase()] ? '<small class="ok">en posibles</small>' : act("br-opt", ' data-deck="' + esc(d.id) + '" data-card="' + esc(c.n) + '"', "+ Posible")) + "</li>";
+    }).join("") + "</ul>" : "";
+    return "<section>" + secH("Bracket", "estimado") + h + "<h3 class=\"br-h\">Subir de nivel</h3>" + up + candHtml + down + "</section>";
+  }
   function setSync(t, bad) { var el = document.getElementById("sync"); if (el) { el.textContent = t; el.className = "sync" + (bad ? " bad" : ""); } }
   var pendingMsg = "", claudeMsg = ""; // claudeMsg: resultado de los cambios de Claude, se mantiene visible 2 min
   function flash(t) { var n = document.getElementById("cloud-msg"); if (n) n.textContent = t; else pendingMsg = t; }
@@ -774,6 +845,14 @@
         if (changeFor(d, name)) { flash(name + " es parte de un cambio: quítalo desde la sección de cambios."); return; }
         if (!armed(b)) return; takeCard(d, name); saveDecks(); render(true); break;
       case "add-opt": dlgSimple("Agregar posible", d.optional); break;
+      case "br-opt":
+        if (d.optional.some(function (o) { return o.n === name; })) return;
+        sf("cards/named?exact=" + encodeURIComponent(name)).then(function (c) {
+          var r = fromCard(c); regImg(r);
+          d.optional.push({ n: r.n, s: r.s, why: "Game Changer: sube el bracket del mazo.", usd: r.usd, g: r.g });
+          saveDecks(); render(true);
+        }, function () { flash("No encontré " + name + " en Scryfall."); });
+        break;
       case "add-side": dlgSimple("Agregar al sideboard", d.side); break;
       case "del-opt": case "del-side": {
         var L = a === "del-opt" ? d.optional : d.side; if (!armed(b)) return;
@@ -909,7 +988,7 @@
     }).join("") + "</div></section>";
     var opt = "<section>" + secH("Posibles", d.optional.length + "", act("add-opt", da(d), "+ Posible")) + listCards(d, d.optional, "opt") + "</section>";
     var side = "<section>" + secH("Sideboard", d.side.length + "", act("add-side", da(d), "+ Sideboard")) + listCards(d, d.side, "side") + "</section>";
-    return head + pend + ch + full + toks + opt + side;
+    return head + viewBracket(d) + pend + ch + full + toks + opt + side;
   }
   function fullDeck(d) {
     var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];

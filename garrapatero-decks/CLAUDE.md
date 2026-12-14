@@ -51,6 +51,11 @@ Los mazos viven en Firestore, así que Claude **no** los cambia editando `data/d
 - Solo descarga con wifi/cable confirmado (`navigator.connection`) o en computador; en celulares sin ese dato (iPhone) no descarga. Usa `cache: "no-store"` para no llenar la caché; el mapa de ~0,9 MB se reemplaza en la misma clave cada día.
 - Al dar precios en el chat, usa también Card Kingdom (no Scryfall, que sale más bajo).
 
+## Brackets
+- Sección "Bracket" en cada mazo (solo dueño/editor): `viewBracket()` en `js/app.js`. Estima el bracket "como está ahora" (cambios En el mazo) y "con todos los cambios", lista Game Changers, destrucción masiva de tierras y turnos extra, y propone cómo subir de nivel con Game Changers en los colores del mazo (botón "+ Posible").
+- Reglas: Game Changers 0 → bracket 2 (1 depende de la intención); 1–3 → 3; 4+ o destrucción masiva de tierras → 4. El 5 (cEDH) y los combos de dos cartas no se detectan solos.
+- Listas desde Scryfall: `is:gamechanger`, `otag:mass-land-denial`, `otag:extra-turn`; guardadas 7 días en localStorage (`gp-br-v1`).
+
 ## Reglas al hacer cambios
 1. Edita directamente los archivos de esta carpeta. No me pidas que copie y pegue código.
 2. **Cada vez que cambies JS o CSS, sube el número de `?v=` en `index.html`** (ej. `20261207b` → `20261208a`) en todos los enlaces. Si no, los navegadores siguen usando la versión vieja.
