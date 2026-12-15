@@ -62,7 +62,7 @@
   }
 
   /* ---------- Estado (progreso) ---------- */
-  function blank() { return { status: {}, copies: {}, tokens: {}, notes: {}, extra: {} }; }
+  function blank() { return { status: {}, copies: {}, tokens: {}, notes: {}, extra: {}, got: {} }; }
   var state = blank();
   try { var raw = localStorage.getItem(KEY); if (raw) state = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
   try { var rawDb = localStorage.getItem(KEY_DB); setDB(rawDb ? JSON.parse(rawDb) : null); } catch (e) { setDB(null); }
@@ -161,6 +161,9 @@
             if (!info[o.entra]) probs.push(o.entra + ": no la encontré en Scryfall");
             if (changeFor(d, o.entra)) probs.push(o.entra + ": ya tiene un cambio en " + d.title);
             if (o.sale && !d.cards.some(function (c) { return c.n === o.sale; })) probs.push(o.sale + ": no está en " + d.title);
+          } else if (o.op === "token") {
+            if (!o.n || !o.s || !o.img) probs.push("token sin nombre, slug o imagen");
+            else if (d.tokens.some(function (t) { return t.s === o.s; })) probs.push("el token " + o.n + " ya está en " + d.title);
           } else if (o.op === "quitarPosible") {
             if (!d.optional.some(function (x) { return x.n === o.carta; })) probs.push(o.carta + ": no está en posibles de " + d.title);
           } else if (o.op === "posible") {
@@ -184,6 +187,7 @@
             regImg(Object.assign({}, cm, { explicit: true }));
             var nd = { id: o.deck, title: o.title || cm.n, sub: o.sub || "", commander: cm.n, cs: cm.s, colors: wubrg(o.colors || cm.ci), how: o.how || [], wish: !!o.wish, cards: [], changes: [], tokens: [], optional: [], side: [] };
             if (o.wishValue) nd.wishValue = o.wishValue;
+            if (o.combo) nd.combo = true;
             lists[o.deck].found.forEach(function (c) { if (c.n === cm.n) return; regImg(c); addCard(nd, c); });
             nd.cards.forEach(function (c) { delete c.new; });
             var at = o.reemplaza ? DB.decks.indexOf(deckById(o.reemplaza)) : -1;
@@ -196,6 +200,9 @@
             var r = info[o.entra]; regImg(r);
             var outCard = o.sale ? d.cards.filter(function (c) { return c.n === o.sale; })[0] : null;
             addChange(d, { in: r.n, is: r.s, out: o.sale || null, os: outCard ? outCard.s : null, why: o.porque || "", usd: r.usd, st: o.estado || "need", ig: r.g || "Otros" }, o.grupo || "Cambios de Claude");
+          } else if (o.op === "token") {
+            regImg({ s: o.s, img: o.img, explicit: true });
+            d.tokens.push({ n: o.n, s: o.s, pt: o.pt || "", q: String(o.q || "1"), from: o.from || [] });
           } else if (o.op === "quitarPosible") {
             var qi = d.optional.findIndex(function (x) { return x.n === o.carta; }); if (qi >= 0) d.optional.splice(qi, 1);
           } else if (o.op === "posible") {
@@ -841,7 +848,7 @@
     var el = zoomList[zoomI], s = el.dataset.zoom, n = el.dataset.zn;
     zoomDlg.innerHTML = '<button type="button" class="z-x" aria-label="Cerrar">×</button>' +
       (zoomList.length > 1 ? '<button type="button" class="z-nav z-prev" aria-label="Anterior">‹</button><button type="button" class="z-nav z-next" aria-label="Siguiente">›</button>' : "") +
-      '<figure><img src="' + bigSrc(s, n) + '" alt="' + esc(n) + '"><figcaption>' + esc(n) + ' <a href="https://scryfall.com/search?q=' + encodeURIComponent('!"' + n + '"') + '" target="_blank" rel="noopener">Ver en Scryfall ↗</a></figcaption></figure>';
+      '<figure><img src="' + bigSrc(s, n) + '" alt="' + esc(n) + '"><figcaption>' + esc(n) + (function () { var v = priceOf(n); return v != null ? ' <span class="zprice' + (v >= PRICEY ? " pricey" : "") + '">' + usd(v) + "</span>" : ""; })() + ' <a href="https://scryfall.com/search?q=' + encodeURIComponent('!"' + n + '"') + '" target="_blank" rel="noopener">Ver en Scryfall ↗</a></figcaption></figure>';
     var img = zoomDlg.querySelector("img");
     img.onerror = function () { if (img.dataset.f) return; img.dataset.f = "1"; img.src = "https://api.scryfall.com/cards/named?format=image&version=large&exact=" + encodeURIComponent(n); };
     if (!zoomDlg.open) zoomDlg.showModal();
@@ -861,6 +868,16 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("[data-scroll]"); if (!a) return;
     e.preventDefault(); var t = document.getElementById(a.dataset.scroll); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.addEventListener("change", function (e) {
+    var g = e.target.closest && e.target.closest("[data-got]"); if (!g || !isAdmin) return;
+    var d = deckById(g.dataset.got); if (!d) return;
+    var got = gotOf(d); if (g.checked) got[g.dataset.card] = 1; else delete got[g.dataset.card];
+    save(); render(true);
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-buyfinal]"); if (!b) return;
+    buyFinal = !buyFinal; render(true);
   });
   document.addEventListener("change", function (e) {
     var cb = e.target.closest && e.target.closest("[data-brcombo]"); if (!cb || !isAdmin) return;
@@ -909,6 +926,7 @@
         if (changeFor(d, name)) { flash(name + " es parte de un cambio: quítalo desde la sección de cambios."); return; }
         if (!armed(b)) return; takeCard(d, name); saveDecks(); render(true); break;
       case "add-opt": dlgSimple("Agregar posible", d.optional); break;
+      case "buy-owned": d.wish = false; saveDecks(); location.hash = d.id; render(); break;
       case "br-opt":
         if (d.optional.some(function (o) { return o.n === name; })) return;
         sf("cards/named?exact=" + encodeURIComponent(name)).then(function (c) {
@@ -1031,7 +1049,8 @@
     var head = '<section class="deck-head"><div>' + (d.wish ? '<span class="wish">Mazo por comprar' + (d.wishValue ? " · cartas sueltas " + usd(d.wishValue) : "") + "</span> " : "") + '<span class="tape">' + esc(d.sub || "Commander") + '</span><h1 style="margin-top:12px">' + esc(d.title) + '</h1><p class="lede" style="margin:8px 0 0">' + esc(d.commander) + pips(d.colors) + "</p>" +
       '<div class="stats"><span class="stat"><b class="num">' + p.total + '</b>cambios</span><span class="stat"><b class="num">' + p.done + '</b>en el mazo</span><span class="stat"><b class="num">' + p.have + '</b>por meter</span><span class="stat"><b class="num">' + p.need + '</b>por conseguir</span><span class="stat"><b>' + usd(p.cost) + "</b> por comprar</span></div>" + valuesHtml(d) +
       '<ul class="how">' + d.how.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ul>" +
-      '<p class="msg" id="cloud-msg" aria-live="polite"></p>' + (isAdmin ? '<div class="row" style="margin-top:12px">' + act("edit-deck", da(d), "Editar mazo", "btn") + act("add-change", da(d), "+ Agregar cambio", "btn primary") + "</div>" : "") + "</div>" +
+      '<p class="msg" id="cloud-msg" aria-live="polite"></p>' + (isAdmin ? '<div class="row" style="margin-top:12px">' + act("edit-deck", da(d), "Editar mazo", "btn") + act("add-change", da(d), "+ Agregar cambio", "btn primary") +
+        (d.wish ? (function () { var bp = buyProgress(d, false); return bp.done ? '<span class="btn" aria-disabled="true">Comprado completo ✓</span>' : '<a class="btn" href="#comprar-' + esc(d.id) + '">Versión comprador · ' + bp.gn + "/" + bp.n + "</a>"; })() : "") + "</div>" : "") + "</div>" +
       '<figure class="art"' + zm(d.cs, d.commander) + '><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>';
     var pend = "<section>" + secH("Pendientes", (p.need + p.have) + " por resolver") + '<p class="grp-sub">Marca cada carta cuando la consigas y cuando la metas al mazo.</p><ul class="plist">' + pendingRows(d) + "</ul>" + notesBlock(d) + "</section>";
     var ch = d.changes.map(function (g) {
@@ -1077,9 +1096,67 @@
     var sh = shared ? '<span class="badge shared">×' + shared + "</span>" : "";
     var q = c.q ? '<span class="q">×' + c.q + "</span>" : "";
     var x = isAdmin && !isCmd ? '<button type="button" class="mini-x" data-act="del-card"' + da(d, c.n) + ' aria-label="Quitar ' + esc(c.n) + '">×</button>' : "";
-    return '<figure class="m"' + zm(c.s, c.n) + '><div class="mi">' + thumb(c.s, esc(c.n)) + b + sh + q + x + "</div><figcaption>" + esc(c.n) + "</figcaption></figure>";
+    var pr = isCmd ? d.cu : c.usd, pz = pr >= 0 ? '<small class="mprice' + (pr >= PRICEY ? " pricey" : "") + '">' + usd(pr) + "</small>" : "";
+    return '<figure class="m' + (pr >= PRICEY ? " is-pricey" : "") + '"' + zm(c.s, c.n) + '><div class="mi">' + thumb(c.s, esc(c.n)) + b + sh + q + x + "</div><figcaption>" + esc(c.n) + pz + "</figcaption></figure>";
   }
 
+  /* ---------- Precios por carta y versión comprador ---------- */
+  var PRICEY = 5; // desde este valor (USD) la carta se resalta como cara
+  function priceOf(n) {
+    var v = ckPrice(n); if (v != null) return v;
+    for (var i = 0; i < DECKS.length; i++) {
+      var d = DECKS[i];
+      if (d.commander === n && d.cu >= 0) return d.cu;
+      for (var k = 0; k < d.cards.length; k++) if (d.cards[k].n === n && d.cards[k].usd >= 0) return d.cards[k].usd;
+      var it = changeFor(d, n); if (it && it.usd >= 0) return it.usd;
+      var hit = null; items(d).forEach(function (x) { if (x.out === n && x.ousd >= 0) hit = x.ousd; }); if (hit != null) return hit;
+      for (k = 0; k < d.optional.length; k++) if (d.optional[k].n === n && d.optional[k].usd >= 0) return d.optional[k].usd;
+    }
+    return null;
+  }
+  // Lista para comprar: "original" (sin cambios) o con todos los cambios. Incluye el comandante.
+  function buyList(d, final) {
+    var map = {}, order = [];
+    function add(c, q) {
+      var e = map[c.n];
+      if (!e) { e = map[c.n] = { n: c.n, s: c.s, g: c.g || "Otros", q: 0, usd: c.usd, basic: !!c.basic }; order.push(c.n); }
+      e.q += q; if (e.usd == null && c.usd >= 0) e.usd = c.usd;
+    }
+    d.cards.forEach(function (c) { add(c, c.q || 1); });
+    if (!final) items(d).forEach(function (it) {
+      var e = map[it.in]; if (e) e.q--;
+      if (it.out) add({ n: it.out, s: it.os, g: it.og, usd: it.ousd, basic: it.ob }, 1);
+    });
+    var list = order.map(function (n) { return map[n]; }).filter(function (e) { return e.q > 0; });
+    list.unshift({ n: d.commander, s: d.cs, g: "Comandante", q: 1, usd: d.cu, cmd: true });
+    return list;
+  }
+  function gotOf(d) { return (state.got = state.got || {})[d.id] = state.got[d.id] || {}; }
+  function buyProgress(d, final) {
+    var list = buyList(d, final), got = gotOf(d), n = 0, gn = 0, gv = 0, fv = 0;
+    list.forEach(function (e) { var v = e.usd >= 0 ? e.usd * e.q : 0; n += e.q; if (got[e.n]) { gn += e.q; gv += v; } else fv += v; });
+    return { list: list, n: n, gn: gn, gv: gv, fv: fv, done: n > 0 && gn === n };
+  }
+  var buyFinal = false;
+  function viewBuyer(d) {
+    var p = buyProgress(d, buyFinal), got = gotOf(d), pct = p.n ? Math.round(p.gn / p.n * 100) : 0;
+    var pend = p.list.filter(function (e) { return !got[e.n]; }).sort(function (a, b) { return (b.usd || 0) - (a.usd || 0); });
+    var have = p.list.filter(function (e) { return got[e.n]; });
+    function row(e, checked) {
+      return '<li class="buy-row' + (e.usd >= PRICEY ? " pricey" : "") + '"' + zm(e.s, e.n) + ">" + thumb(e.s, "") +
+        '<div class="pname"><b>' + esc(e.n) + (e.q > 1 ? " ×" + e.q : "") + "</b><small>" + esc(e.g) + " · " + usd(e.usd >= 0 ? e.usd * e.q : e.usd) + "</small></div>" +
+        '<label class="chk"><input type="checkbox" data-got="' + esc(d.id) + '" data-card="' + esc(e.n) + '"' + (checked ? " checked" : "") + "> " + (checked ? "Conseguida" : "La conseguí") + "</label></li>";
+    }
+    var head = '<section class="intro"><span class="tape">Versión comprador</span><h1>' + esc(d.title) + '</h1><p class="lede">' + (buyFinal ? "Lista con todos los cambios." : "El mazo original, como viene, sin los cambios.") + " Marca cada carta cuando la consigas y desaparece de la lista.</p>" +
+      '<div class="prog" role="img" aria-label="' + pct + '% conseguido"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="stats"><span class="stat"><b class="num">' + p.gn + "/" + p.n + '</b>cartas</span><span class="stat"><b>' + usd(p.gv) + '</b>conseguido</span><span class="stat"><b>' + usd(p.fv) + "</b>falta</span></div>" +
+      '<div class="row" style="margin-top:12px"><a class="btn" href="#' + esc(d.id) + '">← Volver al mazo</a><button type="button" class="btn" data-buyfinal>' + (buyFinal ? "Ver lista original" : "Ver con todos los cambios") + "</button></div>" +
+      '<p class="msg" id="cloud-msg" aria-live="polite"></p></section>';
+    if (p.done) return head + '<section><div class="alert ok"><b>¡Mazo completo!</b> Ya conseguiste todas las cartas' + (buyFinal ? " de la versión con cambios" : "") + ". La versión comprador se desactiva." + (d.wish ? ' <button type="button" class="btn" data-act="buy-owned" data-deck="' + esc(d.id) + '">Quitar "Mazo por comprar"</button>' : "") + "</div></section>" +
+      (have.length ? '<section><details><summary>Conseguidas (' + have.length + ")</summary><ul class=\"buy-list\">" + have.map(function (e) { return row(e, true); }).join("") + "</ul></details></section>" : "");
+    return head + "<section>" + secH("Por conseguir", pend.length + "") + '<ul class="buy-list">' + pend.map(function (e) { return row(e, false); }).join("") + "</ul></section>" +
+      (have.length ? '<section><details><summary>Ya conseguidas (' + have.length + ") · tócalas para desmarcar</summary><ul class=\"buy-list\">" + have.map(function (e) { return row(e, true); }).join("") + "</ul></details></section>" : "");
+  }
   function viewPending() {
     var total = 0;
     var blocks = DECKS.filter(function (d) { return !d.wish; }).map(function (d) {
@@ -1186,13 +1263,15 @@
   function render(keepScroll) {
     var VIEWS = views();
     var h = (location.hash || "").replace("#", "") || "inicio";
-    if (!VIEWS.some(function (v) { return v.id === h; })) h = "inicio";
+    var bd = /^comprar-/.test(h) ? deckById(h.slice(8)) : null;
+    if (bd && !(isAdmin && bd.wish)) bd = null;
+    if (!bd && !VIEWS.some(function (v) { return v.id === h; })) h = "inicio";
     var changed = h !== current; current = h;
     nav.innerHTML = VIEWS.map(function (v) { return '<a href="#' + v.id + '"' + (v.id === h ? ' aria-current="page"' : "") + ">" + esc(v.label) + "</a>"; }).join("");
     var d = deckById(h), y = window.scrollY;
     if (!isAdmin) app.innerHTML = d ? guestDeck(d) : h === "pendientes" ? guestPending() : guestHome();
-    else app.innerHTML = d ? viewDeck(d) : h === "pendientes" ? viewPending() : h === "espontaneo" ? viewExtra() : h === "compartidas" ? viewShared() : h === "respaldo" ? viewBackup() : h === "historial" ? viewHistory() : viewHome();
-    document.title = (d ? d.title + " · " : h !== "inicio" ? VIEWS.filter(function (v) { return v.id === h; })[0].label + " · " : "") + "Garrapatero Decks";
+    else app.innerHTML = bd ? viewBuyer(bd) : d ? viewDeck(d) : h === "pendientes" ? viewPending() : h === "espontaneo" ? viewExtra() : h === "compartidas" ? viewShared() : h === "respaldo" ? viewBackup() : h === "historial" ? viewHistory() : viewHome();
+    document.title = (bd ? "Comprar " + bd.title + " · " : d ? d.title + " · " : h !== "inicio" ? VIEWS.filter(function (v) { return v.id === h; })[0].label + " · " : "") + "Garrapatero Decks";
     if (keepScroll && !changed) window.scrollTo(0, y); else if (changed) window.scrollTo(0, 0);
     if (pendingMsg) { var n = document.getElementById("cloud-msg"); if (n) { n.textContent = pendingMsg; pendingMsg = ""; } }
     if (claudeMsg) { var cm = document.getElementById("cloud-msg"); if (cm && !cm.textContent) cm.textContent = claudeMsg; }

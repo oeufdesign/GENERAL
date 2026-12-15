@@ -1270,5 +1270,209 @@ window.GP_CAMBIOS = [
         "porque": "Clon: entra como copia de cualquier criatura o artefacto (no legendaria) con sus contadores. Repite efectos al entrar y Riku lo duplica. Reemplaza el plan de Mystic Snake."
       }
     ]
+  },
+  {
+    "id": "2026-12-15-niv-mazo",
+    "nota": "Mazo nuevo por comprar: Niv-Mizzet, Parun",
+    "ops": [
+      {
+        "op": "mazo",
+        "deck": "niv",
+        "title": "Niv-Mizzet, hechizos",
+        "sub": "Por comprar · robar y quemar",
+        "commander": "Niv-Mizzet, Parun",
+        "colors": "UR",
+        "wish": true,
+        "combo": true,
+        "wishValue": 98,
+        "how": [
+          "Cada carta que robas hace 1 de daño (Niv) y cada instantáneo o conjuro que lanzas te hace robar: bucles de robo y daño.",
+          "Curiosity u Ophidian Eye sobre Niv (o Niv-Mizzet, the Firemind) es un combo infinito: por eso cuenta como bracket 4.",
+          "Contrahechizos (Counterspell, Negate, Dispel) para proteger el motor; Guttersnipe, Kessig Flamebreather y Electrostatic Field castigan cada hechizo."
+        ],
+        "lista": "Abrade\nAetherize\nArcane Signet\nArtistic Refusal\nBalmor, Battlemage Captain\nBaral and Kari Zev\nBeacon Bolt\nBig Score\nBlink of an Eye\nBrainstorm\nCathartic Reunion\nChemister's Insight\nClear the Mind\nCommand Tower\nCommander's Sphere\nCounterspell\nCrackling Drake\nCuriosity\nDecanter of Endless Water\nDispel\nDivination\nElectrostatic Field\nEvolving Wilds\nFaithless Looting\nFateful Showdown\nFiremind's Research\nFrantic Search\nGoblin Electromancer\nGuttersnipe\nHighland Lake\nInto the Roil\nIonize\n16 Island\nIzzet Boilerworks\nIzzet Charm\nIzzet Cluestone\nIzzet Guildgate\nIzzet Locket\nIzzet Signet\nKessig Flamebreather\nMeeting of Minds\nMizzium Mortars\nMolten Tributary\n10 Mountain\nMurmuring Mystic\nMystic Retrieval\nNajal, the Storm Runner\nNegate\nNiv-Mizzet, the Firemind\nOphidian Eye\nOpt\nOvika, Enigma Goliath\nPreordain\nPsychosis Crawler\nRal, Storm Conduit\nRavenform\nRewind\nSky Diamond\nSol Ring\nStasis Field\nSwiftwater Cliffs\nTalisman of Creativity\nTalrand, Sky Summoner\nTandem Lookout\nTemple of Epiphany\nThermo-Alchemist\nThird Path Iconoclast\nThrill of Possibility\nTormenting Voice\nTreasure Cruise\nTriskaidekaphile\nUnwind\nWizard Class\nYoung Pyromancer\nZhalfirin Shapecraft"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-15-niv-cambios",
+    "nota": "Mejoras y posibles para Niv-Mizzet (precios Card Kingdom)",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Ponder",
+        "sale": "Divination",
+        "grupo": "Robo",
+        "porque": "Filtro de 1 maná mucho mejor que Divination. (CK ~4)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Arcane Denial",
+        "sale": "Clear the Mind",
+        "grupo": "Contrahechizos",
+        "porque": "Contrahechizo de 2 que además te hace robar. (CK ~4)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Expressive Iteration",
+        "sale": "Thrill of Possibility",
+        "grupo": "Robo",
+        "porque": "Ves 3 cartas por 2 manás y juegas una desde el exilio. (CK ~0,4)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Windfall",
+        "sale": "Tormenting Voice",
+        "grupo": "Robo",
+        "porque": "Todos descartan y roban: con Niv cada carta robada hace daño. (CK ~7,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Psychic Corrosion",
+        "sale": "Cathartic Reunion",
+        "grupo": "Remate",
+        "porque": "Cada carta que robas muele 2 a cada rival: otra forma de ganar. (CK ~6,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Thought Vessel",
+        "sale": "Sky Diamond",
+        "grupo": "Maná",
+        "porque": "Roca que entra sin girar y te quita el límite de mano. (CK ~3,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Sulfur Falls",
+        "sale": "Izzet Guildgate",
+        "grupo": "Tierras",
+        "porque": "Tierra de dos colores que casi nunca entra girada. (CK ~0,6)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Shivan Reef",
+        "sale": "Island",
+        "grupo": "Tierras",
+        "porque": "Tierra de dos colores sin entrar girada. (CK ~0,7)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Spirebluff Canal",
+        "sale": "Mountain",
+        "grupo": "Tierras",
+        "porque": "Tierra de dos colores sin entrar girada. (CK ~5,5)",
+        "estado": "need"
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Reliquary Tower",
+        "sale": "Island",
+        "grupo": "Tierras",
+        "porque": "Sin límite de mano: con tanto robo, no descartas al final del turno. (CK ~4,5)",
+        "estado": "need"
+      },
+      {
+        "op": "posible",
+        "deck": "niv",
+        "carta": "Swan Song",
+        "porque": "Contrahechizo de 1 maná para encantamientos, instantáneos y conjuros. (CK ~18)"
+      },
+      {
+        "op": "posible",
+        "deck": "niv",
+        "carta": "Jace's Archivist",
+        "porque": "Todos descartan y roban cada turno: con Niv, mucho daño. (CK ~13)"
+      },
+      {
+        "op": "posible",
+        "deck": "niv",
+        "carta": "Steam Vents",
+        "porque": "La mejor tierra de dos colores. (CK ~11)"
+      },
+      {
+        "op": "posible",
+        "deck": "niv",
+        "carta": "Fiery Islet",
+        "porque": "Tierra de dos colores que se sacrifica para robar. (CK ~5,5)"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-15-espiritus-tokens",
+    "nota": "Espíritus: token Spirit 1/1 y posibles (sin cambios nuevos)",
+    "ops": [
+      {
+        "op": "token",
+        "deck": "espiritus",
+        "n": "Spirit",
+        "s": "tok-spirit-1-1-tema",
+        "img": "https://cards.scryfall.io/normal/front/0/8/082c3bad-3fea-4c3f-8263-4b16139bb32a.jpg?1783937532",
+        "pt": "1/1",
+        "q": "varios",
+        "from": [
+          "Honden of Life's Web",
+          "Sokenzan, Crucible of Defiance"
+        ]
+      },
+      {
+        "op": "posible",
+        "deck": "espiritus",
+        "carta": "Sanctum of All",
+        "porque": "Busca Shrines y duplica sus disparos: tus Honden hacen el doble. (CK ~2)"
+      },
+      {
+        "op": "posible",
+        "deck": "espiritus",
+        "carta": "Jugan, the Rising Star",
+        "porque": "El quinto dragón espíritu de Kamigawa: al morir reparte cinco contadores +1/+1. (CK ~0,5)"
+      },
+      {
+        "op": "posible",
+        "deck": "espiritus",
+        "carta": "Myojin of Cleansing Fire",
+        "porque": "Espíritu que limpia la mesa de criaturas sin tocar las tuyas indestructibles. (CK ~3,5)"
+      },
+      {
+        "op": "posible",
+        "deck": "espiritus",
+        "carta": "Myojin of Night's Reach",
+        "porque": "Espíritu que hace descartar la mano a todos los rivales. (CK ~0,5)"
+      },
+      {
+        "op": "posible",
+        "deck": "espiritus",
+        "carta": "Unburial Rites",
+        "porque": "Reanimación barata con flashback. (CK ~0,4)"
+      },
+      {
+        "op": "posible",
+        "deck": "espiritus",
+        "carta": "Kaya's Ghostform",
+        "porque": "Protege a un dragón espíritu: si muere, vuelve. (CK ~2,8)"
+      },
+      {
+        "op": "posible",
+        "deck": "espiritus",
+        "carta": "Lightning Greaves",
+        "porque": "Prisa y protección para O-Kagachi. (CK ~5,5)"
+      }
+    ]
   }
 ];

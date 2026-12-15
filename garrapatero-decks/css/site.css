@@ -236,3 +236,15 @@ textarea{width:100%;min-height:140px;padding:10px;border:1px solid var(--line);b
 .brc img{width:86px;height:auto;border-radius:4px;flex:none}
 .brc b{display:block}.brc .cat{display:block;color:var(--muted);font-family:var(--mono);font-size:.75rem;margin:2px 0 4px}
 .brc p{margin:0 0 6px;font-size:.85rem;line-height:1.35}
+
+/* Precios por carta y versión comprador */
+.mprice{display:block;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.mprice.pricey,.zprice.pricey{color:var(--sepia);font-weight:700}
+.m.is-pricey .mi{outline:2px solid var(--sepia);outline-offset:-2px;border-radius:5px}
+.zprice{font-family:var(--mono);margin-left:6px}
+.buy-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.buy-row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);padding:6px 10px;cursor:zoom-in}
+.buy-row img,.buy-row .spr{width:44px;border-radius:3px}
+.buy-row.pricey{border-color:var(--sepia)}
+.buy-row .pname small{display:block;color:var(--muted);font-family:var(--mono);font-size:.78rem}
+details summary{cursor:pointer;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
