@@ -1792,5 +1792,20 @@ window.GP_CAMBIOS = [
         "porque": "Hexproof y prisa para Éowyn: la protege de remoción y la deja atacar apenas entra."
       }
     ]
+  },
+  {
+    "id": "2026-12-16-sauron-notion",
+    "nota": "Sauron: vuelve Notion Thief por Darklight Phoenix",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Notion Thief",
+        "sale": "Darklight Phoenix",
+        "grupo": "Disrupción",
+        "estado": "have",
+        "porque": "Flash: cada carta extra que un rival robe la robas tú. Es Game Changer: con Entomb, Sauron queda con 2 (bracket 3)."
+      }
+    ]
   }
 ];
