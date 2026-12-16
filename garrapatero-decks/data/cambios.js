@@ -1474,5 +1474,137 @@ window.GP_CAMBIOS = [
         "porque": "Prisa y protección para O-Kagachi. (CK ~5,5)"
       }
     ]
+  },
+  {
+    "id": "2026-12-15-jodah-samut-a",
+    "nota": "Jodah: sale Reki del plan (muy escaso)",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "jodah",
+        "carta": "Reki, the History of Kamigawa"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-15-jodah-samut-b",
+    "nota": "Jodah: Samut, Hazoret's Champion en lugar de Reki",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Samut, Hazoret's Champion",
+        "sale": "Ruby, Daring Tracker",
+        "grupo": "Motor legendario",
+        "estado": "need",
+        "porque": "Legendaria de 2 manás que da prisa a todas tus criaturas: tus legendarias atacan apenas entran, incluidas las que Jodah lanza gratis. Reemplaza a Reki, que está muy escaso. (CK ~5,5)"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-sauron-a",
+    "nota": "Sauron: alinear con el mazo físico (Blood Crypt, Knollspine) y rehacer Death Is Irrelevant",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "sauron",
+        "carta": "Death Is Irrelevant"
+      },
+      {
+        "op": "carta",
+        "deck": "sauron",
+        "entra": "Blood Crypt",
+        "sale": "Goblin-town"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-sauron-b",
+    "nota": "Sauron: Knollspine por Smaug (ya en el mazo) y Death Is Irrelevant por Knollspine",
+    "ops": [
+      {
+        "op": "carta",
+        "deck": "sauron",
+        "entra": "Knollspine Dragon",
+        "sale": "Smaug, Wicked Worm"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-sauron-c",
+    "nota": "Sauron: Death Is Irrelevant sale ahora por Knollspine Dragon",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Death Is Irrelevant",
+        "sale": "Knollspine Dragon",
+        "grupo": "Más reanimación",
+        "estado": "have",
+        "porque": "Al final de cada turno reanima una criatura de cualquier cementerio como criatura artefacto, y tus criaturas artefacto son indestructibles. Smaug ya había salido; Knollspine ocupaba su lugar."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-sauron-d",
+    "nota": "Sauron: Entomb, Massacre Wurm y Rune-Scarred Demon pasan de posibles a cambios; combo Griselbrand + Sheoldred en posibles",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "sauron",
+        "carta": "Entomb"
+      },
+      {
+        "op": "quitarPosible",
+        "deck": "sauron",
+        "carta": "Massacre Wurm"
+      },
+      {
+        "op": "quitarPosible",
+        "deck": "sauron",
+        "carta": "Rune-Scarred Demon"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Entomb",
+        "sale": "Thrill of Possibility",
+        "grupo": "Más reanimación",
+        "estado": "need",
+        "porque": "Busca la criatura que quieras y la pone directo en el cementerio para reanimarla. Es Game Changer: el mazo pasa a bracket 3. (CK ~20)"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Massacre Wurm",
+        "sale": "Fiery Inscription",
+        "grupo": "Blancos para reanimar",
+        "estado": "need",
+        "porque": "Al entrar, las criaturas rivales tienen -2/-2 y pierden 2 vidas por cada una que muera. Gran blanco para reanimar. (CK ~6)"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Rune-Scarred Demon",
+        "sale": "Lidless Gaze",
+        "grupo": "Blancos para reanimar",
+        "estado": "need",
+        "porque": "Al entrar busca cualquier carta. Reanimado, es un tutor con un 6/6 volador. (CK ~1,8)"
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Griselbrand",
+        "grupo": "Combo (bracket 4)",
+        "porque": "COMBO con Sheoldred, the Apocalypse: pagas 7 vidas, robas 7 y Sheoldred te devuelve 14: robas todo el mazo ganando vida. Griselbrand es Game Changer y el combo de dos cartas pone el mazo en bracket 4. Ideal para reanimar. (CK ~45)"
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Sheoldred, the Apocalypse",
+        "grupo": "Combo (bracket 4)",
+        "porque": "COMBO con Griselbrand (ver arriba). Sola: ganas 2 vidas cada vez que robas y cada rival pierde 2 cuando roba. (CK ~90)"
+      }
+    ]
   }
 ];

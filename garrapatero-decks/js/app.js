@@ -119,7 +119,7 @@
     applying = true; setSync("Aplicando cambios de Claude…");
     // 1) Busca en Scryfall todas las cartas que entran (antes de tocar los datos)
     var names = {};
-    lotes.forEach(function (l) { (l.ops || []).forEach(function (o) { if (o.op === "cambio" && o.entra) names[o.entra] = 1; if (o.op === "posible" && o.carta) names[o.carta] = 1; }); });
+    lotes.forEach(function (l) { (l.ops || []).forEach(function (o) { if ((o.op === "cambio" || o.op === "carta") && o.entra) names[o.entra] = 1; if (o.op === "posible" && o.carta) names[o.carta] = 1; }); });
     var mz = {};
     lotes.forEach(function (l) { (l.ops || []).forEach(function (o) { if (o.op === "mazo") { names[o.commander] = 1; mz[o.deck] = o; } }); });
     var info = {}, lists = {}, p = Promise.resolve();
@@ -161,6 +161,10 @@
             if (!info[o.entra]) probs.push(o.entra + ": no la encontré en Scryfall");
             if (changeFor(d, o.entra)) probs.push(o.entra + ": ya tiene un cambio en " + d.title);
             if (o.sale && !d.cards.some(function (c) { return c.n === o.sale; })) probs.push(o.sale + ": no está en " + d.title);
+          } else if (o.op === "carta") {
+            if (!info[o.entra]) probs.push(o.entra + ": no la encontré en Scryfall");
+            if (!d.cards.some(function (c) { return c.n === o.sale; })) probs.push(o.sale + ": no está en " + d.title);
+            if (changeFor(d, o.sale)) probs.push(o.sale + ": es parte de un cambio en " + d.title + "; quita el cambio primero");
           } else if (o.op === "token") {
             if (!o.n || !o.s || !o.img) probs.push("token sin nombre, slug o imagen");
             else if (d.tokens.some(function (t) { return t.s === o.s; })) probs.push("el token " + o.n + " ya está en " + d.title);
@@ -200,6 +204,9 @@
             var r = info[o.entra]; regImg(r);
             var outCard = o.sale ? d.cards.filter(function (c) { return c.n === o.sale; })[0] : null;
             addChange(d, { in: r.n, is: r.s, out: o.sale || null, os: outCard ? outCard.s : null, why: o.porque || "", usd: r.usd, st: o.estado || "need", ig: r.g || "Otros" }, o.grupo || "Cambios de Claude");
+          } else if (o.op === "carta") {
+            var rc = info[o.entra]; regImg(rc); takeCard(d, o.sale); addCard(d, rc);
+            d.cards.forEach(function (x) { if (x.n === rc.n) delete x.new; });
           } else if (o.op === "token") {
             regImg({ s: o.s, img: o.img, explicit: true });
             d.tokens.push({ n: o.n, s: o.s, pt: o.pt || "", q: String(o.q || "1"), from: o.from || [] });
