@@ -1488,16 +1488,16 @@ window.GP_CAMBIOS = [
   },
   {
     "id": "2026-12-15-jodah-samut-b",
-    "nota": "Jodah: Samut, Hazoret's Champion en lugar de Reki",
+    "nota": "Jodah: Samut, Voice of Dissent en lugar de Reki",
     "ops": [
       {
         "op": "cambio",
         "deck": "jodah",
-        "entra": "Samut, Hazoret's Champion",
+        "entra": "Samut, Voice of Dissent",
         "sale": "Ruby, Daring Tracker",
         "grupo": "Motor legendario",
-        "estado": "need",
-        "porque": "Legendaria de 2 manás que da prisa a todas tus criaturas: tus legendarias atacan apenas entran, incluidas las que Jodah lanza gratis. Reemplaza a Reki, que está muy escaso. (CK ~5,5)"
+        "estado": "have",
+        "porque": "Legendaria con flash, doble daño y prisa; da prisa a todas tus otras criaturas, incluidas las que Jodah lanza gratis. Reemplaza a Reki, que está muy escaso."
       }
     ]
   },
@@ -1579,7 +1579,7 @@ window.GP_CAMBIOS = [
         "entra": "Massacre Wurm",
         "sale": "Fiery Inscription",
         "grupo": "Blancos para reanimar",
-        "estado": "need",
+        "estado": "have",
         "porque": "Al entrar, las criaturas rivales tienen -2/-2 y pierden 2 vidas por cada una que muera. Gran blanco para reanimar. (CK ~6)"
       },
       {
@@ -1604,6 +1604,68 @@ window.GP_CAMBIOS = [
         "carta": "Sheoldred, the Apocalypse",
         "grupo": "Combo (bracket 4)",
         "porque": "COMBO con Griselbrand (ver arriba). Sola: ganas 2 vidas cada vez que robas y cada rival pierde 2 cuando roba. (CK ~90)"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-compras",
+    "nota": "Cartas compradas el 16 dic.: Riku, Éowyn y Jodah",
+    "ops": [
+      {
+        "op": "estado",
+        "deck": "jodah",
+        "carta": "Plaza of Heroes",
+        "estado": "have"
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Esika's Chariot",
+        "sale": "Jedit Ojanen of Efrava",
+        "grupo": "Criaturas para copiar",
+        "estado": "have",
+        "porque": "Entra con dos gatos 2/2 y al atacar copia una ficha tuya: copia las fichas que hace Riku y repite sus efectos al entrar cada turno."
+      },
+      {
+        "op": "quitarPosible",
+        "deck": "riku",
+        "carta": "Clever Impersonator"
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Clever Impersonator",
+        "sale": "Intet, the Dreamer",
+        "grupo": "Criaturas para copiar",
+        "estado": "have",
+        "porque": "Clon de cualquier permanente que no sea tierra: copia lo mejor de la mesa y Riku lo duplica."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Ezuri's Predation",
+        "sale": "Savage Twister",
+        "grupo": "Barridos",
+        "estado": "have",
+        "porque": "Creas un 4/4 por cada criatura rival y cada uno pelea con una: barrido de un solo lado. Riku la puede copiar. Savage Twister mataba también tus criaturas."
+      },
+      {
+        "op": "cambio",
+        "deck": "eowyn",
+        "entra": "Settle the Wreckage",
+        "sale": "Supreme Verdict",
+        "grupo": "Búsqueda y removal",
+        "estado": "have",
+        "porque": "Exilia todas las criaturas que te atacan: barrido de un solo lado. Supreme Verdict mataba también tus humanos y fichas."
+      },
+      {
+        "op": "cambio",
+        "deck": "eowyn",
+        "entra": "Vanquisher's Banner",
+        "sale": "Sunset Revelry",
+        "grupo": "Fuerza en combate",
+        "estado": "have",
+        "porque": "Eliges Human: tus humanos tienen +1/+1 y robas cada vez que lanzas uno."
       }
     ]
   }
