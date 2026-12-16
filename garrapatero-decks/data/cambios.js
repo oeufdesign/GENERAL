@@ -11,41 +11,113 @@
    entero no se aplica y la app muestra el motivo. */
 window.GP_CAMBIOS = [
   {
-    id: "2026-12-08-coleccion",
-    nota: "Cartas de mi vitrina que entran a Sauron, Riku y Éowyn",
-    ops: [
-      { op: "cambio", deck: "sauron", entra: "Rise of the Dark Realms", sale: "Deep Analysis", grupo: "De mi colección", estado: "have",
-        porque: "Todas las criaturas de todos los cementerios entran bajo tu control, sin sacrificar las tuyas. Remate del plan de cementerio." },
-      { op: "cambio", deck: "sauron", entra: "Torment of Hailfire", sale: "Decree of Pain", grupo: "De mi colección", estado: "have",
-        porque: "Remate con X: por cada repetición, cada rival pierde 3 vidas a menos que sacrifique un permanente que no sea tierra o descarte una carta." },
-      { op: "cambio", deck: "riku", entra: "Inferno Titan", sale: "Hydra Omnivore", grupo: "De mi colección", estado: "have",
-        porque: "Mismo coste que la Hydra, pero hace 3 de daño repartido al entrar y al atacar. Riku copia eso." },
-      { op: "cambio", deck: "eowyn", entra: "Ajani Goldmane", sale: "Heirloom Blade", grupo: "De mi colección", estado: "have",
-        porque: "Su −1 pone un contador +1/+1 y vigilancia a todo el ejército; el equipo solo potenciaba a una criatura." }
+    "id": "2026-12-08-coleccion",
+    "nota": "Cartas de mi vitrina que entran a Sauron, Riku y Éowyn",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Rise of the Dark Realms",
+        "sale": "Deep Analysis",
+        "grupo": "De mi colección",
+        "estado": "have",
+        "porque": "Todas las criaturas de todos los cementerios entran bajo tu control, sin sacrificar las tuyas. Remate del plan de cementerio."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Torment of Hailfire",
+        "sale": "Decree of Pain",
+        "grupo": "De mi colección",
+        "estado": "have",
+        "porque": "Remate con X: por cada repetición, cada rival pierde 3 vidas a menos que sacrifique un permanente que no sea tierra o descarte una carta."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Inferno Titan",
+        "sale": "Hydra Omnivore",
+        "grupo": "De mi colección",
+        "estado": "have",
+        "porque": "Mismo coste que la Hydra, pero hace 3 de daño repartido al entrar y al atacar. Riku copia eso."
+      },
+      {
+        "op": "cambio",
+        "deck": "eowyn",
+        "entra": "Ajani Goldmane",
+        "sale": "Heirloom Blade",
+        "grupo": "De mi colección",
+        "estado": "have",
+        "porque": "Su −1 pone un contador +1/+1 y vigilancia a todo el ejército; el equipo solo potenciaba a una criatura."
+      }
     ]
   },
   {
-    id: "2026-12-09-deshacer",
-    nota: "Deshace cambios que en físico quedaron distintos (Riku y Sauron)",
-    ops: [
-      { op: "quitar", deck: "riku", carta: "Inferno Titan" },
-      { op: "quitar", deck: "riku", carta: "Frontier Siege" },
-      { op: "quitar", deck: "sauron", carta: "Torment of Hailfire" },
-      { op: "quitar", deck: "sauron", carta: "Phyrexian Delver" }
+    "id": "2026-12-09-deshacer",
+    "nota": "Deshace cambios que en físico quedaron distintos (Riku y Sauron)",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "riku",
+        "carta": "Inferno Titan"
+      },
+      {
+        "op": "quitar",
+        "deck": "riku",
+        "carta": "Frontier Siege"
+      },
+      {
+        "op": "quitar",
+        "deck": "sauron",
+        "carta": "Torment of Hailfire"
+      },
+      {
+        "op": "quitar",
+        "deck": "sauron",
+        "carta": "Phyrexian Delver"
+      }
     ]
   },
   {
-    id: "2026-12-09-ajustes",
-    nota: "Riku: Titán por Vow of Lightning; Frontier Siege irá por Channeler Initiate. Sauron: Hailfire por Cavern-Hoard; Delver pendiente sin salida definida",
-    ops: [
-      { op: "cambio", deck: "riku", entra: "Inferno Titan", sale: "Vow of Lightning", grupo: "De mi colección", estado: "done",
-        porque: "Hace 3 de daño repartido al entrar y al atacar. Riku copia eso. Por ahora ocupa el espacio de Vow of Lightning." },
-      { op: "cambio", deck: "riku", entra: "Frontier Siege", sale: "Channeler Initiate", grupo: "Robo y motor", estado: "need",
-        porque: "Khans: GG extra en cada una de tus fases principales. Dragons: tus criaturas voladoras pelean al entrar. Cuando llegue, sale Channeler Initiate." },
-      { op: "cambio", deck: "sauron", entra: "Torment of Hailfire", sale: "Cavern-Hoard Dragon", grupo: "De mi colección", estado: "done",
-        porque: "Remate con X: por cada repetición, cada rival pierde 3 vidas a menos que sacrifique un permanente que no sea tierra o descarte una carta." },
-      { op: "cambio", deck: "sauron", entra: "Phyrexian Delver", sale: null, grupo: "Fuera los tesoros", estado: "need",
-        porque: "Reanima una criatura al entrar. Falta decidir qué sale (antes era Cavern-Hoard Dragon)." }
+    "id": "2026-12-09-ajustes",
+    "nota": "Riku: Titán por Vow of Lightning; Frontier Siege irá por Channeler Initiate. Sauron: Hailfire por Cavern-Hoard; Delver pendiente sin salida definida",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Inferno Titan",
+        "sale": "Vow of Lightning",
+        "grupo": "De mi colección",
+        "estado": "done",
+        "porque": "Hace 3 de daño repartido al entrar y al atacar. Riku copia eso. Por ahora ocupa el espacio de Vow of Lightning."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Frontier Siege",
+        "sale": "Channeler Initiate",
+        "grupo": "Robo y motor",
+        "estado": "need",
+        "porque": "Khans: GG extra en cada una de tus fases principales. Dragons: tus criaturas voladoras pelean al entrar. Cuando llegue, sale Channeler Initiate."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Torment of Hailfire",
+        "sale": "Cavern-Hoard Dragon",
+        "grupo": "De mi colección",
+        "estado": "done",
+        "porque": "Remate con X: por cada repetición, cada rival pierde 3 vidas a menos que sacrifique un permanente que no sea tierra o descarte una carta."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Phyrexian Delver",
+        "sale": null,
+        "grupo": "Fuera los tesoros",
+        "estado": "need",
+        "porque": "Reanima una criatura al entrar. Falta decidir qué sale (antes era Cavern-Hoard Dragon)."
+      }
     ]
   },
   {
@@ -1476,32 +1548,6 @@ window.GP_CAMBIOS = [
     ]
   },
   {
-    "id": "2026-12-15-jodah-samut-a",
-    "nota": "Jodah: sale Reki del plan (muy escaso)",
-    "ops": [
-      {
-        "op": "quitar",
-        "deck": "jodah",
-        "carta": "Reki, the History of Kamigawa"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-15-jodah-samut-b",
-    "nota": "Jodah: Samut, Voice of Dissent en lugar de Reki",
-    "ops": [
-      {
-        "op": "cambio",
-        "deck": "jodah",
-        "entra": "Samut, Voice of Dissent",
-        "sale": "Ruby, Daring Tracker",
-        "grupo": "Motor legendario",
-        "estado": "have",
-        "porque": "Legendaria con flash, doble daño y prisa; da prisa a todas tus otras criaturas, incluidas las que Jodah lanza gratis. Reemplaza a Reki, que está muy escaso."
-      }
-    ]
-  },
-  {
     "id": "2026-12-16-sauron-a",
     "nota": "Sauron: alinear con el mazo físico (Blood Crypt, Knollspine) y rehacer Death Is Irrelevant",
     "ops": [
@@ -1666,6 +1712,18 @@ window.GP_CAMBIOS = [
         "grupo": "Fuerza en combate",
         "estado": "have",
         "porque": "Eliges Human: tus humanos tienen +1/+1 y robas cada vez que lanzas uno."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-samut-estado",
+    "nota": "Jodah: Samut, Voice of Dissent ya comprada",
+    "ops": [
+      {
+        "op": "estado",
+        "deck": "jodah",
+        "carta": "Samut, Voice of Dissent",
+        "estado": "have"
       }
     ]
   }
