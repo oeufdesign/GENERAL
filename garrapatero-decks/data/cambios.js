@@ -1807,5 +1807,29 @@ window.GP_CAMBIOS = [
         "porque": "Flash: cada carta extra que un rival robe la robas tú. Es Game Changer: con Entomb, Sauron queda con 2 (bracket 3)."
       }
     ]
+  },
+  {
+    "id": "2026-12-16-posibles",
+    "nota": "Posibles: Cavern-Hoard Dragon (Mr. House), Emeritus of Woe (Sauron), Mr. Spock (Niv-Mizzet)",
+    "ops": [
+      {
+        "op": "posible",
+        "deck": "mr-house",
+        "carta": "Cavern-Hoard Dragon",
+        "porque": "Ya la tienes (sobró de Sauron). Volador con prisa y trample; se abarata por los artefactos del rival y al pegar te da un tesoro por cada artefacto suyo. Más tesoros = más dados para Mr. House."
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Emeritus of Woe",
+        "porque": "Entra 'preparada': lanzas una copia de Demonic Tutor y buscas cualquier carta. Se vuelve a preparar si mueren 2+ criaturas en tu turno. No es Game Changer según Scryfall. (CK ~18)"
+      },
+      {
+        "op": "posible",
+        "deck": "niv",
+        "carta": "Mr. Spock, Science Officer",
+        "porque": "Cada vez que robarías una carta, robas dos: con Niv-Mizzet cada robo hace daño, así que duplica el daño y el robo."
+      }
+    ]
   }
 ];
