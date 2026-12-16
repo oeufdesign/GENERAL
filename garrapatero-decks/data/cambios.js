@@ -1726,5 +1726,71 @@ window.GP_CAMBIOS = [
         "estado": "have"
       }
     ]
+  },
+  {
+    "id": "2026-12-16-compras-2",
+    "nota": "Compras del 16 dic. (2): Riku y Éowyn",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Swiftfoot Boots",
+        "sale": "Prophetic Prism",
+        "grupo": "Protección",
+        "estado": "have",
+        "porque": "Hexproof y prisa para Riku: es el motor del mazo y no tenía ninguna protección."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Rapid Hybridization",
+        "sale": "Call the Skybreaker",
+        "grupo": "Remoción",
+        "estado": "have",
+        "porque": "Instantáneo de 1 maná: convierte una criatura en un 3/3. Riku lo copia: dos amenazas fuera. Call the Skybreaker costaba 7."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Glorybringer",
+        "sale": "Krosan Tusker",
+        "grupo": "Criaturas para copiar",
+        "estado": "have",
+        "porque": "Dragón rojo con prisa que quema una criatura cada vez que ataca. Más rojo para el mazo."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Combustible Gearhulk",
+        "sale": "Deadwood Treefolk",
+        "grupo": "Criaturas para copiar",
+        "estado": "have",
+        "porque": "Al entrar, el rival elige: robas 3 o recibe daño. Con Riku se repite."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Blasphemous Act",
+        "sale": "Chain Reaction",
+        "grupo": "Barridos",
+        "estado": "have",
+        "porque": "Barrido de emergencia que casi siempre cuesta 1 maná. Mejor que Chain Reaction, que también mataba tus criaturas."
+      },
+      {
+        "op": "estado",
+        "deck": "eowyn",
+        "carta": "Éowyn, Fearless Knight",
+        "estado": "have"
+      },
+      {
+        "op": "cambio",
+        "deck": "eowyn",
+        "entra": "Swiftfoot Boots",
+        "sale": "Wayfarer's Bauble",
+        "grupo": "Protección",
+        "estado": "have",
+        "porque": "Hexproof y prisa para Éowyn: la protege de remoción y la deja atacar apenas entra."
+      }
+    ]
   }
 ];
