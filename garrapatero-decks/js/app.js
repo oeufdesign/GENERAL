@@ -54,9 +54,10 @@
     return "https://api.scryfall.com/cards/named?format=image&version=large&exact=" + encodeURIComponent(n);
   }
   function regImg(r) { if (r && r.img && (r.explicit || !LOCAL[r.s])) IMGS[r.s] = r.img; }
+  function smallImg(u) { return String(u).replace("/normal/", "/small/").replace("/large/", "/small/").replace("version=normal", "version=small").replace("version=large", "version=small"); }
   function thumb(s, alt) {
     var p = SPR[s];
-    if (IMGS[s] || BIG[s] || LOCAL[s] || !p) return '<img src="' + (IMGS[s] || ((BIG[s] || LOCAL[s]) ? "img/n/" + s + ".jpg" : "img/s/" + s + ".jpg")) + '" alt="' + alt + '" width="146" height="204" loading="lazy">';
+    if (IMGS[s] || BIG[s] || LOCAL[s] || !p) return '<img src="' + (IMGS[s] ? smallImg(IMGS[s]) : ((BIG[s] || LOCAL[s]) ? "img/n/" + s + ".jpg" : "img/s/" + s + ".jpg")) + '" alt="' + alt + '" width="146" height="204" loading="lazy" decoding="async">';
     var c = p[1] % 10, r = Math.floor(p[1] / 10);
     return '<span class="spr" role="img" aria-label="' + alt + '" style="background-image:url(img/sp/' + p[0] + ".jpg);background-position:" + (c * 100 / 9).toFixed(3) + "% " + (r * 100 / 9).toFixed(3) + '%"></span>';
   }
@@ -846,7 +847,8 @@
     n = n.replace(/^Token /, "");
     if (!n) return;
     img.dataset.fb = "1";
-    img.src = "https://api.scryfall.com/cards/named?format=image&version=normal&exact=" + encodeURIComponent(n);
+    var size = img.getAttribute("width") === "146" ? "small" : "normal";
+    img.src = "https://api.scryfall.com/cards/named?format=image&version=" + size + "&exact=" + encodeURIComponent(n);
   }, true);
   var zoomDlg = document.createElement("dialog"); zoomDlg.className = "zoom"; document.body.appendChild(zoomDlg);
   var zoomList = [], zoomI = 0;
