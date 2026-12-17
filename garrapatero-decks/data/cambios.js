@@ -1831,5 +1831,84 @@ window.GP_CAMBIOS = [
         "porque": "Cada vez que robarías una carta, robas dos: con Niv-Mizzet cada robo hace daño, así que duplica el daño y el robo."
       }
     ]
+  },
+  {
+    "id": "2026-12-17-riku-a",
+    "nota": "Riku: se deshacen Panharmonicon←Vow of Flight y Frontier Siege←Channeler Initiate para reacomodarlos",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "riku",
+        "carta": "Panharmonicon"
+      },
+      {
+        "op": "quitar",
+        "deck": "riku",
+        "carta": "Frontier Siege"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-riku-b",
+    "nota": "Riku: Springbloom Druid, Koma, Frontier Siege y Panharmonicon reacomodados",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Frontier Siege",
+        "sale": "Vow of Flight",
+        "grupo": "Robo y motor",
+        "estado": "have",
+        "porque": "Modo Khans: {G}{G} al inicio de cada fase principal tuya, 4 de maná extra por turno para pagar las copias de Riku."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Springbloom Druid",
+        "sale": "Channeler Initiate",
+        "grupo": "Criaturas para copiar",
+        "estado": "need",
+        "porque": "Sacrificas una tierra y buscas dos básicas: ramp permanente y arregla colores. Copiada con Riku son +2 tierras."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Koma, Cosmos Serpent",
+        "sale": "Champion of Rhonas",
+        "grupo": "Criaturas para copiar",
+        "estado": "need",
+        "porque": "Combo de valor: Dominion Saboteur entra como Koma no legendario, Riku copia el Saboteur y Esika's Chariot copia la ficha. Una serpiente 3/3 por Koma en cada mantenimiento. No es Game Changer."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Panharmonicon",
+        "sale": "Armillary Sphere",
+        "grupo": "Robo y motor",
+        "estado": "need",
+        "porque": "Duplica los triggers de entrar, incluido el de Riku: dos copias por criatura. Sphere sobra con Frontier Siege y Springbloom."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-thought-vessel",
+    "nota": "Thought Vessel pasa de Éowyn a Niv-Mizzet; Éowyn recibe Fellwar Stone",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "eowyn",
+        "entra": "Fellwar Stone",
+        "sale": "Thought Vessel",
+        "grupo": "Maná",
+        "estado": "need",
+        "porque": "Thought Vessel se va para Niv-Mizzet. Fellwar Stone también cuesta 2 y entra sin girar; da cualquier color que puedan producir las tierras de tus rivales. (~1–2 USD)"
+      },
+      {
+        "op": "estado",
+        "deck": "niv",
+        "carta": "Thought Vessel",
+        "estado": "have"
+      }
+    ]
   }
 ];
