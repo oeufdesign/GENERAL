@@ -1850,7 +1850,7 @@ window.GP_CAMBIOS = [
   },
   {
     "id": "2026-12-17-riku-b",
-    "nota": "Riku: Springbloom Druid, Koma, Frontier Siege y Panharmonicon reacomodados",
+    "nota": "Riku: Tireless Provisioner, Koma, Frontier Siege y Panharmonicon reacomodados",
     "ops": [
       {
         "op": "cambio",
@@ -1862,23 +1862,23 @@ window.GP_CAMBIOS = [
         "porque": "Modo Khans: {G}{G} al inicio de cada fase principal tuya, 4 de maná extra por turno para pagar las copias de Riku."
       },
       {
-        "op": "cambio",
-        "deck": "riku",
-        "entra": "Springbloom Druid",
-        "sale": "Channeler Initiate",
-        "grupo": "Criaturas para copiar",
-        "estado": "need",
-        "porque": "Sacrificas una tierra y buscas dos básicas: ramp permanente y arregla colores. Copiada con Riku son +2 tierras."
-      },
+      "op": "cambio",
+      "deck": "riku",
+      "entra": "Tireless Provisioner",
+      "sale": "Channeler Initiate",
+      "grupo": "Criaturas para copiar",
+      "estado": "have",
+      "porque": "Cada tierra que entra te da un Treasure (de cualquier color). Con Cultivate, Kodama's Reach, Wood Elves y compañía es maná extra; copiada con Riku son 2 tesoros por tierra."
+    },
       {
-        "op": "cambio",
-        "deck": "riku",
-        "entra": "Koma, Cosmos Serpent",
-        "sale": "Champion of Rhonas",
-        "grupo": "Criaturas para copiar",
-        "estado": "need",
-        "porque": "Combo de valor: Dominion Saboteur entra como Koma no legendario, Riku copia el Saboteur y Esika's Chariot copia la ficha. Una serpiente 3/3 por Koma en cada mantenimiento. No es Game Changer."
-      },
+      "op": "cambio",
+      "deck": "riku",
+      "entra": "Koma, Cosmos Serpent",
+      "sale": "Champion of Rhonas",
+      "grupo": "Criaturas para copiar",
+      "estado": "have",
+      "porque": "Combo de valor: Dominion Saboteur entra como Koma no legendario, Riku copia el Saboteur y Esika's Chariot copia la ficha. Una serpiente 3/3 por Koma en cada mantenimiento. No es Game Changer."
+    },
       {
         "op": "cambio",
         "deck": "riku",
@@ -1895,14 +1895,14 @@ window.GP_CAMBIOS = [
     "nota": "Thought Vessel pasa de Éowyn a Niv-Mizzet; Éowyn recibe Fellwar Stone",
     "ops": [
       {
-        "op": "cambio",
-        "deck": "eowyn",
-        "entra": "Fellwar Stone",
-        "sale": "Thought Vessel",
-        "grupo": "Maná",
-        "estado": "need",
-        "porque": "Thought Vessel se va para Niv-Mizzet. Fellwar Stone también cuesta 2 y entra sin girar; da cualquier color que puedan producir las tierras de tus rivales. (~1–2 USD)"
-      },
+      "op": "cambio",
+      "deck": "eowyn",
+      "entra": "Fellwar Stone",
+      "sale": "Thought Vessel",
+      "grupo": "Maná",
+      "estado": "have",
+      "porque": "Thought Vessel se va para Niv-Mizzet. Fellwar Stone también cuesta 2 y entra sin girar; da cualquier color que puedan producir las tierras de tus rivales. (~1–2 USD)"
+    },
       {
         "op": "estado",
         "deck": "niv",
