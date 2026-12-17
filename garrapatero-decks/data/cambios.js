@@ -1910,5 +1910,99 @@ window.GP_CAMBIOS = [
         "estado": "have"
       }
     ]
+  },
+  {
+    "id": "2026-12-17-riku-adrix",
+    "nota": "Riku: Adrix and Nev como posible",
+    "ops": [
+      {
+        "op": "posible",
+        "deck": "riku",
+        "carta": "Adrix and Nev, Twincasters",
+        "porque": "Duplica tus fichas: cada copia de Riku, Esika's Chariot o Rite of Replication sale doble sin pagar más. Es legendaria, así que Riku no la copia. No es Game Changer. (~8 USD en Scryfall, ~10 en tienda)"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-sythis-niv-a",
+    "nota": "Sythis: vuelve Winds of Rath (se deshace ECD). Niv: Mr. Spock sale de posibles",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "sythis",
+        "carta": "Elspeth Conquers Death"
+      },
+      {
+        "op": "quitarPosible",
+        "deck": "niv",
+        "carta": "Mr. Spock, Science Officer"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-sythis-niv-b",
+    "nota": "Sythis: ECD por Trelasarra. Niv: Mr. Spock y Anthropological Mission",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Elspeth Conquers Death",
+        "sale": "Trelasarra, Moon Dancer",
+        "grupo": "Remoción",
+        "estado": "need",
+        "porque": "Exilia un permanente caro del rival y luego te devuelve una criatura. Sale Trelasarra (no es encantamiento) para no perder Winds of Rath, el único barrido del mazo."
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Mr. Spock, Science Officer",
+        "sale": "Izzet Cluestone",
+        "grupo": "Robo",
+        "estado": "need",
+        "porque": "Cada vez que robarías una carta, robas dos: con Niv-Mizzet duplica el robo y el daño."
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Anthropological Mission",
+        "sale": "Izzet Locket",
+        "grupo": "Robo",
+        "estado": "have",
+        "porque": "Cada hechizo que no es criatura te hace robar (y descartar hasta tener 3 contadores): más robos para Niv. De tu colección."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-coleccion",
+    "nota": "De la colección: Wizard's Staff (Niv), Roads Go Ever, Ever On y Crested Sunmare (Sythis)",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Wizard's Staff",
+        "sale": "Commander's Sphere",
+        "grupo": "Robo",
+        "estado": "have",
+        "porque": "Equipada en Niv, sus habilidades se disparan dos veces: cada hechizo roba 2 y cada carta robada hace 2 de daño. Cuesta 2 y equipar 2. De tu colección."
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Roads Go Ever, Ever On",
+        "sale": "Decanter of Endless Water",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Saga de 2 maná que trae dos Plains: ramp que además es encantamiento (roba con Sythis y vuelve con Resurgent Belief). Decanter era la única roca de 3 que no es encantamiento. De tu colección."
+      },
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Crested Sunmare",
+        "sale": "Michiko's Reign of Truth",
+        "grupo": "Ejército",
+        "estado": "have",
+        "porque": "Cada paso final en que ganaste vida crea un caballo 5/5, y los caballos son indestructibles. Sythis te da vida con cada encantamiento. De tu colección."
+      }
+    ]
   }
 ];
