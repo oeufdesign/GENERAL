@@ -2004,5 +2004,100 @@ window.GP_CAMBIOS = [
         "porque": "Cada paso final en que ganaste vida crea un caballo 5/5, y los caballos son indestructibles. Sythis te da vida con cada encantamiento. De tu colección."
       }
     ]
+  },
+  {
+    "id": "2026-12-18-jodah-mana",
+    "nota": "Jodah: arreglo de maná (Watery Grave, Temple Garden, Stomping Ground, Birds, Chromatic Lantern, Relic of Legends, Three Visits) y Boros Charm conseguido",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Watery Grave",
+        "sale": "Plains",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Tierra azul/negra que entra sin girar (pagando 2 vidas) y tiene tipos Island y Swamp: Farseek la puede buscar. Sobraban Plains."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Birds of Paradise",
+        "sale": "Instrument of the Bards",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Maná de cualquier color desde el turno 2. Instrument era demasiado lento."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Chromatic Lantern",
+        "sale": "Thran Temporal Gateway",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Todas tus tierras dan maná de cualquier color: resuelve el {W}{U}{B}{R}{G} de Jodah."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Three Visits",
+        "sale": "Rising of the Day",
+        "grupo": "Maná",
+        "estado": "need",
+        "porque": "Busca un Forest sin girar, incluidas Overgrown Tomb y las shocklands con tipo Forest."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Relic of Legends",
+        "sale": "Day of Destiny",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Gira una criatura legendaria para maná de cualquier color. Day of Destiny sobraba: Jodah ya da +X/+X."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Temple Garden",
+        "sale": "Plains",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Verde/blanca sin girar (pagando 2 vidas). Tiene tipo Forest: Three Visits y Nature's Lore la pueden buscar."
+      },
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Stomping Ground",
+        "sale": "Forest",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Roja/verde sin girar (pagando 2 vidas). Tiene tipos Mountain y Forest: Farseek, Three Visits y Nature's Lore la pueden buscar."
+      },
+      {
+        "op": "estado",
+        "deck": "jodah",
+        "carta": "Boros Charm",
+        "estado": "have"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-18-riku-adrix",
+    "nota": "Riku: Adrix and Nev pasa de posible a cambio (conseguida)",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "riku",
+        "carta": "Adrix and Nev, Twincasters"
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Adrix and Nev, Twincasters",
+        "sale": "Avatar of Fury",
+        "grupo": "Criaturas para copiar",
+        "estado": "have",
+        "porque": "Duplica todas tus fichas: cada copia de Riku, Esika's Chariot o Rite of Replication sale doble. Avatar of Fury no tiene efecto al entrar, así que Riku no le sacaba nada."
+      }
+    ]
   }
 ];
