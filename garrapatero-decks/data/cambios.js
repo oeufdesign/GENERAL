@@ -2161,5 +2161,34 @@ window.GP_CAMBIOS = [
         "porque": "Apuntándote a ti: 10 cartas al cementerio por 2 maná."
       }
     ]
+  },
+  {
+    "id": "2026-12-18-sauron-curva",
+    "nota": "Sauron: bajar la curva con reanimación barata",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "sauron",
+        "carta": "Animate Dead"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Animate Dead",
+        "sale": "Too Greedily, Too Deep",
+        "grupo": "Reanimación barata",
+        "estado": "need",
+        "porque": "Revive cualquier criatura de cualquier cementerio por 2 maná. Too Greedily hacía lo mismo por 7."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Persist",
+        "sale": "Ghastly Conscription",
+        "grupo": "Reanimación barata",
+        "estado": "need",
+        "porque": "2 maná: revive una criatura no legendaria (Titanes, Massacre Wurm, Rune-Scarred Demon). Ghastly Conscription costaba 7."
+      }
+    ]
   }
 ];
