@@ -2190,5 +2190,35 @@ window.GP_CAMBIOS = [
         "porque": "2 maná: revive una criatura no legendaria (Titanes, Massacre Wurm, Rune-Scarred Demon). Ghastly Conscription costaba 7."
       }
     ]
+  },
+  {
+    "id": "2026-12-18-sauron-compras",
+    "nota": "Sauron: conseguidas Stitcher's Supplier, Animate Dead, Glimpse the Unthinkable y Bitter Reunion",
+    "ops": [
+      {
+        "op": "estado",
+        "deck": "sauron",
+        "carta": "Stitcher's Supplier",
+        "estado": "have"
+      },
+      {
+        "op": "estado",
+        "deck": "sauron",
+        "carta": "Animate Dead",
+        "estado": "have"
+      },
+      {
+        "op": "estado",
+        "deck": "sauron",
+        "carta": "Glimpse the Unthinkable",
+        "estado": "have"
+      },
+      {
+        "op": "estado",
+        "deck": "sauron",
+        "carta": "Bitter Reunion",
+        "estado": "have"
+      }
+    ]
   }
 ];
