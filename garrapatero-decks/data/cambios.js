@@ -2099,5 +2099,67 @@ window.GP_CAMBIOS = [
         "porque": "Duplica todas tus fichas: cada copia de Riku, Esika's Chariot o Rite of Replication sale doble. Avatar of Fury no tiene efecto al entrar, así que Riku no le sacaba nada."
       }
     ]
+  },
+  {
+    "id": "2026-12-18-sauron-gy-a",
+    "nota": "Sauron: Buried Alive sale de posibles",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "sauron",
+        "carta": "Buried Alive"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-18-sauron-gy-b",
+    "nota": "Sauron: más cartas para llenar el cementerio",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Buried Alive",
+        "sale": "Mirror Universe Intrusion",
+        "grupo": "Llenar el cementerio",
+        "estado": "need",
+        "porque": "Mete 3 criaturas al cementerio por 3 maná. No es Game Changer."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Unmarked Grave",
+        "sale": "Goblin Cratermaker",
+        "grupo": "Llenar el cementerio",
+        "estado": "need",
+        "porque": "Entomb de 2 maná: cualquier carta no legendaria al cementerio."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Stitcher's Supplier",
+        "sale": "Moria Marauder",
+        "grupo": "Llenar el cementerio",
+        "estado": "need",
+        "porque": "1 maná: pone 3 cartas al cementerio al entrar y 3 más al morir."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Bitter Reunion",
+        "sale": "Uglúk of the White Hand",
+        "grupo": "Llenar el cementerio",
+        "estado": "need",
+        "porque": "Descarta una criatura grande y roba 2; después se sacrifica para dar prisa a lo que reviviste."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Glimpse the Unthinkable",
+        "sale": "Subjugate the Hobbits",
+        "grupo": "Llenar el cementerio",
+        "estado": "need",
+        "porque": "Apuntándote a ti: 10 cartas al cementerio por 2 maná."
+      }
+    ]
   }
 ];
