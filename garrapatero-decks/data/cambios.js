@@ -2220,5 +2220,159 @@ window.GP_CAMBIOS = [
         "estado": "have"
       }
     ]
+  },
+  {
+    "id": "2026-12-19-tritones",
+    "nota": "Nuevo mazo: Merfolk Regiment (Nauctis, preventa) con 13 cartas de spoiler",
+    "ops": [
+      {
+        "op": "mazo",
+        "deck": "tritones",
+        "title": "Regimiento Tritón",
+        "sub": "Bant · tritones que se giran y convoke · preventa Nauctis (sale 5 feb 2027)",
+        "commander": "Captain Hanno Corolean",
+        "colors": "WUG",
+        "wish": true,
+        "wishValue": 49.99,
+        "how": [
+          "Llena la mesa de tritones: Hanno les da bonus y al final del turno busca otro.",
+          "Gira tus tritones para pagar hechizos con convoke y activar a Kumena, Reven's Strategist y compañía.",
+          "Las cartas nuevas son spoilers: su texto viene de la filtración y puede cambiar."
+        ],
+        "lista": "1 Cold-Eyed Selkie\n1 Deepchannel Duelist\n1 Deeproot Elite\n1 Deeproot Historian\n1 Eclipsed Merrow\n1 Emperor Mihail II\n1 Floodpits Drowner\n1 Hakbal of the Surging Soul\n1 Kumena, Tyrant of Orazca\n1 Masked Vandal\n1 Master of the Pearl Trident\n1 Meanders Guide\n1 Merfolk Mistbinder\n1 Merfolk Sovereign\n1 Merrow Reejerey\n1 Mirror Entity\n1 Mist Dancer\n1 Omni-Changeling\n1 Prime Speaker Zegana\n1 Realmwalker\n1 Seafloor Oracle\n1 Singer of Swift Rivers\n1 Stonybrook Banneret\n1 Svyelun of Sea and Sky\n1 Sygg, River Guide\n1 Tatyova, Benthic Druid\n1 Thieving Skydiver\n1 Tishana's Tidebinder\n1 Tishana, Voice of Thunder\n1 True-Name Nemesis\n1 Vodalian Hexcatcher\n1 Vodalian Wave-Knight\n1 Benefactor's Draught\n1 Meeting of Minds\n1 Path to Exile\n1 Swords to Plowshares\n1 Austere Command\n1 Chart a Course\n1 Cleansing Nova\n1 Farseek\n1 Nature's Lore\n1 Three Visits\n1 Deeproot Pilgrimage\n1 Deeproot Waters\n1 Merrow Commerce\n1 Arcane Signet\n1 Herald's Horn\n1 Patchwork Banner\n1 Sol Ring\n1 Vanquisher's Banner\n1 Canopy Vista\n1 Command Tower\n1 Eclipsed Realms\n1 Exotic Orchard\n1 Irrigated Farmland\n1 Prairie Stream\n1 Rain-Slicked Copse\n1 Scattered Groves\n1 Secluded Courtyard\n1 Sodden Verdure\n1 Unclaimed Territory\n1 Wanderwine Hub\n8 Forest\n9 Island\n8 Plains",
+        "spoilers": [
+          {
+            "n": "Captain Hanno Corolean",
+            "tipo": "Legendary Creature — Merfolk",
+            "txt": "Comandante. Les da un bonus a tus tritones y al final del turno busca un tritón. Tiene un requisito de girar que es una desventaja."
+          },
+          {
+            "n": "Bala, Hammer of Halsia",
+            "tipo": "Creature — Leviathan",
+            "txt": "Una criatura enorme. Schooling (mecánica nueva): cada vez que lanzas un hechizo, convierte sus contadores +1/+1 en fichas de pez 1/1."
+          },
+          {
+            "n": "Reven's Strategist",
+            "tipo": "Creature — Merfolk Advisor",
+            "txt": "Gira dos tritones sin girar (puede ser él mismo) para darle Myriad a cualquier criatura."
+          },
+          {
+            "n": "Seasoned Swordsmer",
+            "tipo": "Creature — Merfolk",
+            "txt": "Ramp en blanco: se gira para dar maná. Con Dive se vuelve imbloqueable."
+          },
+          {
+            "n": "Tideturner Lyrist",
+            "tipo": "Creature — Merfolk",
+            "txt": "Entra durante el paso de declarar atacantes, redirige una criatura atacante y la vuelve imbloqueable."
+          },
+          {
+            "n": "Wildwater Druid",
+            "tipo": "Creature — Merfolk Druid",
+            "txt": "3/3. Al entrar, convierte un artefacto o encantamiento de un rival en una Isla."
+          },
+          {
+            "n": "Commander's Rally",
+            "tipo": "Sorcery",
+            "coste": "7",
+            "txt": "Hechizo de reanimación de 7 maná. Texto completo por confirmar."
+          },
+          {
+            "n": "Synchronized Swim",
+            "tipo": "Sorcery",
+            "coste": "7 · Convoke",
+            "txt": "Convoke. Endereza hasta dos criaturas objetivo. Cada una obtiene +2/+2 hasta el final del turno."
+          },
+          {
+            "n": "Maratheon Spectacle",
+            "tipo": "Enchantment",
+            "coste": "(6)(W)",
+            "txt": "Convoke. Al comienzo de cada mantenimiento, crea una ficha de criatura Tritón 1/1."
+          },
+          {
+            "n": "Sea's Tithe",
+            "tipo": "Enchantment",
+            "txt": "Destello. Convierte en Isla a un comandante o a un permanente que no sea criatura con valor de maná 4 o menos."
+          },
+          {
+            "n": "Pelagic Standard",
+            "tipo": "Kindred Artifact — Merfolk",
+            "coste": "2",
+            "txt": "Roca de 2 maná que ayuda a lanzar tritones. Su segunda habilidad se dispara cuando entran tritones."
+          },
+          {
+            "n": "Diluvian Gyreblade",
+            "tipo": "Kindred Artifact — Merfolk Equipment",
+            "coste": "(2)(W)",
+            "txt": "Equipo que se equipa gratis y da Dive."
+          },
+          {
+            "n": "Turbulent Fields",
+            "tipo": "Land",
+            "txt": "Tierra Selesnya (verde/blanca). Entra sin girar si controlas 8 o más tierras. Se puede buscar."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2026-12-19-tritones-posibles",
+    "nota": "Tritones: mejoras para comprar antes de que salga Nauctis",
+    "ops": [
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Lord of Atlantis",
+        "porque": "El señor tritón clásico y no viene en el mazo: +1/+1 e islandwalk a los demás tritones. (~13 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Herald of Secret Streams",
+        "porque": "Tus criaturas con contadores +1/+1 no se pueden bloquear: con Kumena y Schooling. (~12 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Chord of Calling",
+        "porque": "Busca cualquier criatura en instantáneo y se paga con convoke. (~7 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Lullmage Mentor",
+        "porque": "Gira 7 tritones para contrarrestar cualquier hechizo. (~8 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Kindred Discovery",
+        "porque": "Robas una carta cada vez que entra o ataca un tritón. (~6,5 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Merrow Harbinger",
+        "porque": "Busca un tritón al entrar. (~3 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Arcane Adaptation",
+        "porque": "Todas tus criaturas son tritones. (~3,5 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Stonybrook Schoolmaster",
+        "porque": "Cada vez que se gira crea un tritón 1/1: convoke la gira gratis."
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Fallowsage",
+        "porque": "Robas cada vez que se gira."
+      }
+    ]
   }
 ];

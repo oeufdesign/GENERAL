@@ -29,7 +29,7 @@
   }
 
   /* ---------- Datos de mazos ---------- */
-  var DB, DECKS, EXTRA, IMGS, BIG, LOCAL = {};
+  var DB, DECKS, EXTRA, IMGS, BIG, SPOIL = {}, LOCAL = {};
   // Imágenes que ya vienen en img/n (para no reemplazarlas sin querer)
   SEED.decks.forEach(function (d) {
     LOCAL[d.cs] = 1;
@@ -43,12 +43,25 @@
     DB.decks.forEach(function (d) {
       ["cards", "changes", "tokens", "optional", "side", "how"].forEach(function (k) { d[k] = d[k] || []; });
     });
-    DECKS = DB.decks; EXTRA = DB.extra; IMGS = DB.imgs; BIG = {};
+    DB.spoil = DB.spoil || {};
+    DECKS = DB.decks; EXTRA = DB.extra; IMGS = DB.imgs; SPOIL = DB.spoil; BIG = {};
     DECKS.forEach(function (d) { BIG[d.cs] = 1; d.changes.forEach(function (g) { g.items.forEach(function (it) { BIG[it.is] = 1; }); }); });
   }
-  function src(s) { return IMGS[s] || "img/n/" + s + ".jpg"; }
+  // Cartas de spoiler (aún no están en Scryfall): se dibujan como una carta de texto
+  function spoilImg(s) {
+    var c = SPOIL[s];
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 680"><rect width="488" height="680" rx="24" fill="#1d2b2f"/><rect x="16" y="16" width="456" height="648" rx="14" fill="#efe6d2"/>' +
+      '<foreignObject x="30" y="28" width="428" height="624"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Georgia,serif;color:#1d1d1d;height:100%;display:flex;flex-direction:column;gap:12px">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:30px;line-height:1.1;border-bottom:3px solid #1d2b2f;padding-bottom:10px"><span>' + esc(c.n) + '</span><span style="white-space:nowrap">' + esc(c.c || "") + "</span></div>" +
+      '<div style="font-size:21px;font-style:italic">' + esc(c.tl || "") + "</div>" +
+      '<div style="flex:1;font-size:22px;line-height:1.35;background:rgba(255,255,255,.55);border-radius:10px;padding:14px">' + esc(c.t || "") + "</div>" +
+      '<div style="font-size:15px;letter-spacing:.08em;color:#7a6440">SPOILER · TEXTO SEGÚN FILTRACIÓN</div></div></foreignObject></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  function src(s) { if (SPOIL[s]) return spoilImg(s); return IMGS[s] || "img/n/" + s + ".jpg"; }
   function zm(s, n) { return ' data-zoom="' + esc(s) + '" data-zn="' + esc(n) + '"'; }
   function bigSrc(s, n) {
+    if (SPOIL[s]) return spoilImg(s);
     if (IMGS[s]) return IMGS[s].replace("/normal/", "/large/");
     if (BIG[s] || LOCAL[s]) return "img/n/" + s + ".jpg";
     return "https://api.scryfall.com/cards/named?format=image&version=large&exact=" + encodeURIComponent(n);
@@ -56,6 +69,7 @@
   function regImg(r) { if (r && r.img && (r.explicit || !LOCAL[r.s])) IMGS[r.s] = r.img; }
   function smallImg(u) { return String(u).replace("/normal/", "/small/").replace("/large/", "/small/").replace("version=normal", "version=small").replace("version=large", "version=small"); }
   function thumb(s, alt) {
+    if (SPOIL[s]) return '<img src="' + spoilImg(s) + '" alt="' + alt + '" width="146" height="204" loading="lazy" decoding="async">';
     var p = SPR[s];
     if (IMGS[s] || BIG[s] || LOCAL[s] || !p) return '<img src="' + (IMGS[s] ? smallImg(IMGS[s]) : ((BIG[s] || LOCAL[s]) ? "img/n/" + s + ".jpg" : "img/s/" + s + ".jpg")) + '" alt="' + alt + '" width="146" height="204" loading="lazy" decoding="async">';
     var c = p[1] % 10, r = Math.floor(p[1] / 10);
@@ -152,7 +166,7 @@
           if (o.op === "mazo") {
             if ((deckById(o.deck) && o.reemplaza !== o.deck) || RESERVED[o.deck]) probs.push("ya existe un mazo con id " + o.deck);
             if (o.reemplaza && !deckById(o.reemplaza)) probs.push("no existe el mazo a reemplazar " + o.reemplaza);
-            if (!info[o.commander]) probs.push(o.commander + ": no encontré el comandante en Scryfall");
+            if (!info[o.commander] && !(o.spoilers || []).some(function (x) { return x.n === o.commander; })) probs.push(o.commander + ": no encontré el comandante en Scryfall");
             if (!lists[o.deck]) probs.push("no pude buscar la lista del mazo " + o.deck);
             return;
           }
@@ -189,11 +203,16 @@
           }
           if (o.op === "mazo") {
             var cm = info[o.commander];
+            // Spoilers: cartas aún no publicadas en Scryfall, con su texto
+            (o.spoilers || []).forEach(function (x) { DB.spoil[slug(x.n)] = { n: x.n, c: x.coste || "", tl: x.tipo || "", t: x.txt || "" }; });
+            SPOIL = DB.spoil;
+            if (!cm) cm = { n: o.commander, s: slug(o.commander), ci: o.colors || "", usd: -1 };
             regImg(Object.assign({}, cm, { explicit: true }));
             var nd = { id: o.deck, title: o.title || cm.n, sub: o.sub || "", commander: cm.n, cs: cm.s, colors: wubrg(o.colors || cm.ci), how: o.how || [], wish: !!o.wish, cards: [], changes: [], tokens: [], optional: [], side: [] };
             if (o.wishValue) nd.wishValue = o.wishValue;
             if (o.combo) nd.combo = true;
             lists[o.deck].found.forEach(function (c) { if (c.n === cm.n) return; regImg(c); addCard(nd, c); });
+            (o.spoilers || []).forEach(function (x) { if (x.n === cm.n) return; addCard(nd, { n: x.n, s: slug(x.n), g: x.g || groupOf(x.tipo), usd: -1 }); });
             nd.cards.forEach(function (c) { delete c.new; });
             var at = o.reemplaza ? DB.decks.indexOf(deckById(o.reemplaza)) : -1;
             if (at >= 0) { delete state.status[o.reemplaza]; DB.decks.splice(at, 1, nd); } else DB.decks.push(nd);
