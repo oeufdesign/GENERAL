@@ -2374,5 +2374,38 @@ window.GP_CAMBIOS = [
         "porque": "Robas cada vez que se gira."
       }
     ]
+  },
+  {
+    "id": "2026-12-19-sueltas",
+    "nota": "Cartas sueltas: Arcane Signet (Sythis), Witch's Cottage (Sauron), Narset's Reversal (Niv)",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sythis",
+        "entra": "Arcane Signet",
+        "sale": "Spirited Companion",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Era el único mazo sin Arcane Signet: roca de 2 que da verde o blanco. Spirited Companion solo robaba una carta."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Witch's Cottage",
+        "sale": "Swamp",
+        "grupo": "Llenar el cementerio",
+        "estado": "have",
+        "porque": "Tierra negra que entra sin girar con 3 Swamps más; al entrar así pone una criatura de tu cementerio encima de tu biblioteca."
+      },
+      {
+        "op": "cambio",
+        "deck": "niv",
+        "entra": "Narset's Reversal",
+        "sale": "Zhalfirin Shapecraft",
+        "grupo": "Robo",
+        "estado": "have",
+        "porque": "Copia un instantáneo o conjuro (tuyo o de un rival) y devuelve el original a la mano: dos hechizos más para Niv, o sea más robo y más daño."
+      }
+    ]
   }
 ];
