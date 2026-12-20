@@ -2509,5 +2509,31 @@ window.GP_CAMBIOS = [
         "porque": "4 maná: sacrificas una criatura (orcos, fichas, Stitcher's Supplier), revives una del cementerio y otra vuelve a tu mano. Siege-Gang no ayudaba al plan de cementerio."
       }
     ]
+  },
+  {
+    "id": "2026-12-20-eowyn-dup-a",
+    "nota": "Éowyn: se deshace Mass Appeal por Court of Ire (Court of Ire se queda)",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "eowyn",
+        "carta": "Mass Appeal"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-20-eowyn-dup-b",
+    "nota": "Éowyn: Mass Appeal ocupa el espacio de la carta repetida",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "eowyn",
+        "entra": "Mass Appeal",
+        "sale": "Carta por identificar",
+        "grupo": "Robo",
+        "estado": "need",
+        "porque": "El espacio de 'Carta por identificar' era un Harsh Mentor repetido. Mass Appeal entra ahí y Court of Ire se queda: el monarca le sirve más a Éowyn que Earthquake, que también mata a tus criaturas."
+      }
+    ]
   }
 ];
