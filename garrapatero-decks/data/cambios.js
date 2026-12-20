@@ -2468,5 +2468,31 @@ window.GP_CAMBIOS = [
         "porque": "6/6 de valor de maná 6: buena para disparar a Jodah. Cada vez que muere una legendaria tuya revive otra de menor costo, y con 4 cartas históricas en el cementerio es indestructible. Odric casi no hacía nada en este mazo."
       }
     ]
+  },
+  {
+    "id": "2026-12-20-havi-c",
+    "nota": "Jodah: se deshace Havi por Odric (vuelve Odric)",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "jodah",
+        "carta": "Havi, the All-Father"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-20-havi-d",
+    "nota": "Jodah: Havi, the All-Father por Nashi",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Havi, the All-Father",
+        "sale": "Nashi, Moon's Legacy",
+        "grupo": "Motor legendario",
+        "estado": "have",
+        "porque": "6/6 de valor de maná 6: buena para disparar a Jodah. Cada vez que muere una legendaria tuya revive otra de menor costo, y con 4 cartas históricas en el cementerio es indestructible. Nashi dependía de atacar y de tener legendarias en el cementerio."
+      }
+    ]
   }
 ];
