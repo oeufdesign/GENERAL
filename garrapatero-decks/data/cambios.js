@@ -2407,5 +2407,66 @@ window.GP_CAMBIOS = [
         "porque": "Copia un instantáneo o conjuro (tuyo o de un rival) y devuelve el original a la mano: dos hechizos más para Niv, o sea más robo y más daño."
       }
     ]
+  },
+  {
+    "id": "2026-12-20-steam-vents-a",
+    "nota": "Steam Vents sale de Niv-Mizzet (vuelve la Island)",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "niv",
+        "carta": "Steam Vents"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-20-steam-vents-b",
+    "nota": "Steam Vents pasa a Jodah; Godless Shrine guardada para Mr. House",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Steam Vents",
+        "sale": "Plains",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Azul/roja sin girar (pagando 2 vidas), con tipos Island y Mountain: Farseek la busca. Jodah la necesita más que Niv, que con dos colores se mueve bien. Quedan 3 básicas de cada tipo."
+      },
+      {
+        "op": "cambio",
+        "deck": "mr-house",
+        "entra": "Godless Shrine",
+        "sale": "Plains",
+        "grupo": "Maná",
+        "estado": "have",
+        "porque": "Blanca/negra sin girar (pagando 2 vidas). Ya la tienes guardada para este mazo."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-20-havi-a",
+    "nota": "Jodah: Havi sale de posibles",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "jodah",
+        "carta": "Havi, the All-Father"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-20-havi-b",
+    "nota": "Jodah: Havi, the All-Father por Odric",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Havi, the All-Father",
+        "sale": "Odric, Lunarch Marshal",
+        "grupo": "Motor legendario",
+        "estado": "have",
+        "porque": "6/6 de valor de maná 6: buena para disparar a Jodah. Cada vez que muere una legendaria tuya revive otra de menor costo, y con 4 cartas históricas en el cementerio es indestructible. Odric casi no hacía nada en este mazo."
+      }
+    ]
   }
 ];
