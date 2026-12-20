@@ -2494,5 +2494,20 @@ window.GP_CAMBIOS = [
         "porque": "6/6 de valor de maná 6: buena para disparar a Jodah. Cada vez que muere una legendaria tuya revive otra de menor costo, y con 4 cartas históricas en el cementerio es indestructible. Nashi dependía de atacar y de tener legendarias en el cementerio."
       }
     ]
+  },
+  {
+    "id": "2026-12-20-sauron-blood",
+    "nota": "Sauron: Blood for Bones por Siege-Gang Commander",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Blood for Bones",
+        "sale": "Siege-Gang Commander",
+        "grupo": "Reanimación barata",
+        "estado": "have",
+        "porque": "4 maná: sacrificas una criatura (orcos, fichas, Stitcher's Supplier), revives una del cementerio y otra vuelve a tu mano. Siege-Gang no ayudaba al plan de cementerio."
+      }
+    ]
   }
 ];
