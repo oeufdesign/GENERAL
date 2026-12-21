@@ -1009,7 +1009,7 @@
       '<div class="stats"><span class="stat"><b class="num">' + its.length + '</b>por conseguir</span><span class="stat"><b>' + usd(guestCost(d)) + "</b> aprox.</span></div></div>" +
       '<figure class="art"' + zm(d.cs, d.commander) + '><img src="' + src(d.cs) + '" alt="' + esc(d.commander) + '" width="420" height="585"></figure></section>' +
       '<section><div class="sec-h"><h2>Lo que falta</h2><span class="meta">' + its.length + '</span></div><ul class="plist" style="margin-top:12px">' + guestRows(d) + "</ul></section>" +
-      (function () { var fd = fullDeck(d); return '<section><div class="sec-h"><h2>Mazo completo</h2><span class="meta">' + fd.count + ' cartas</span></div><p class="grp-sub">Toca una carta para verla grande. <b>Falta</b> marca las que todavía no tengo.</p>' + fd.html + "</section>"; })();
+      (function () { var fd = fullDeck(d); return '<section><div class="sec-h"><h2>Mazo completo</h2><span class="meta">' + fd.count + ' cartas</span></div>' + copyBtns(d) + '<p class="grp-sub">Toca una carta para verla grande. <b>Falta</b> marca las que todavía no tengo.</p>' + fd.html + "</section>"; })();
   }
   function guestPending() {
     var total = 0;
@@ -1093,7 +1093,7 @@
     }).join("");
     if (!d.changes.length) ch = "<section>" + secH("Cambios", "0", act("add-change", da(d), "+ Cambio")) + '<p class="grp-sub">Todavía no hay cambios planeados. Un cambio es una carta que entra y otra que sale.</p></section>';
     var fd = fullDeck(d);
-    var full = "<section>" + secH("Mazo completo", fd.count + " cartas", act("add-card", da(d), "+ Cartas")) + '<p class="grp-sub">Con todos los cambios aplicados. Toca una carta para verla grande. Etiquetas: <b>Comprar</b> falta conseguirla, <b>Meter</b> ya la tienes pero no está en el mazo, <b>×2</b> también está en otro mazo.</p>' + fd.html + "</section>";
+    var full = "<section>" + secH("Mazo completo", fd.count + " cartas", act("add-card", da(d), "+ Cartas")) + copyBtns(d) + '<p class="grp-sub">Con todos los cambios aplicados. Toca una carta para verla grande. Etiquetas: <b>Comprar</b> falta conseguirla, <b>Meter</b> ya la tienes pero no está en el mazo, <b>×2</b> también está en otro mazo.</p>' + fd.html + "</section>";
     var tk = state.tokens[d.id] || {};
     var toks = "<section>" + secH("Tokens", "para tener a mano", act("add-token", da(d), "+ Token")) + '<p class="grp-sub">Lo que genera el mazo y cuántos conviene tener.</p><div class="tgrid">' + d.tokens.map(function (t) {
       return '<figure class="tk"' + zm(t.s, t.n) + '><img src="' + src(t.s) + '" alt="Token ' + esc(t.n) + '" width="420" height="585" loading="lazy"><figcaption><b>' + esc(t.n) + (t.pt ? " " + esc(t.pt) : "") + ' <span class="qn">×' + esc(t.q) + "</span></b>" + ((t.from || []).length ? "<span>Lo genera " + esc(t.from.slice(0, 3).join(", ")) + (t.from.length > 3 ? " y más" : "") + "</span>" : "") +
@@ -1104,6 +1104,27 @@
     var br = viewBracket(d);
     return head + br.top + pend + ch + full + br.up + toks + opt + side;
   }
+  // Lista para Archidekt/Moxfield. final=true: con todos los cambios; false: sin lo que falta comprar
+  function deckText(d, final) {
+    var map = {}, order = [];
+    function add(n, q) { if (!n) return; if (map[n] == null) { map[n] = 0; order.push(n); } map[n] += q; }
+    d.cards.forEach(function (c) { add(c.n, c.q || 1); });
+    if (!final) items(d).forEach(function (it) { if (stOf(d, it) !== "need") return; if (map[it.in] != null) map[it.in]--; add(it.out, 1); });
+    var names = order.filter(function (n) { return map[n] > 0; }).sort(function (a, b) { return a.localeCompare(b); });
+    return ["1x " + d.commander + " [Commander{top}]"].concat(names.map(function (n) { return map[n] + "x " + n; })).join("\n");
+  }
+  function copyBtns(d) {
+    return '<div class="copyrow"><button type="button" class="ed" data-copylist="actual" data-deck="' + esc(d.id) + '">Copiar lista actual</button><button type="button" class="ed" data-copylist="final" data-deck="' + esc(d.id) + '">Copiar lista final</button>' +
+      '<small>Para importar en Archidekt. <b>Actual</b>: sin lo que falta comprar. <b>Final</b>: con todos los cambios.</small></div>';
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copylist]"); if (!b) return;
+    var d = deckById(b.dataset.deck); if (!d) return;
+    var txt = deckText(d, b.dataset.copylist === "final"), label = b.textContent;
+    function done(ok) { b.textContent = ok ? "Copiado ✓" : "No se pudo copiar"; setTimeout(function () { b.textContent = label; }, 2000); }
+    function legacy() { var t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (err) {} document.body.removeChild(t); done(ok); }
+    try { navigator.clipboard.writeText(txt).then(function () { done(true); }, legacy); } catch (err) { legacy(); }
+  });
   function fullDeck(d) {
     var order = ["Criaturas", "Planeswalkers", "Instantáneos", "Conjuros", "Artefactos", "Encantamientos", "Tierras", "Otros"];
     var sharedSet = {};

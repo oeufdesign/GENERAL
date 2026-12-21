@@ -248,3 +248,5 @@ textarea{width:100%;min-height:140px;padding:10px;border:1px solid var(--line);b
 .buy-row.pricey{border-color:var(--sepia)}
 .buy-row .pname small{display:block;color:var(--muted);font-family:var(--mono);font-size:.78rem}
 details summary{cursor:pointer;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+
+.copyrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px}.copyrow small{opacity:.75}
