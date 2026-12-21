@@ -2535,5 +2535,75 @@ window.GP_CAMBIOS = [
         "porque": "El espacio de 'Carta por identificar' era un Harsh Mentor repetido. Mass Appeal entra ahí y Court of Ire se queda: el monarca le sirve más a Éowyn que Earthquake, que también mata a tus criaturas."
       }
     ]
+  },
+  {
+    "id": "2026-12-21-edric-a",
+    "nota": "Riku: Phantasmal Image sale de posibles",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "riku",
+        "carta": "Phantasmal Image"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-21-edric-b",
+    "nota": "Edric pasa de Riku a Jodah; Phantasmal Image entra en Riku",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Edric, Spymaster of Trest",
+        "sale": "Kellan Joins Up",
+        "grupo": "Motor legendario",
+        "estado": "have",
+        "porque": "Robas cada vez que una criatura tuya le hace daño de combate a un rival, y a los rivales les conviene más pegarse entre ellos que a ti. Legendaria de 3: Jodah la puede revelar. Viene de Riku."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Phantasmal Image",
+        "sale": "Edric, Spymaster of Trest",
+        "grupo": "Criaturas para copiar",
+        "estado": "need",
+        "porque": "2 maná: entra como copia de la mejor criatura de la mesa y dispara a Riku. Con Panharmonicon se duplican el efecto de entrar de lo que copia y el trigger de Riku. Edric pasa a Jodah."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-21-riku-tierras-a",
+    "nota": "Riku: Spark Double sale de posibles",
+    "ops": [
+      {
+        "op": "quitarPosible",
+        "deck": "riku",
+        "carta": "Spark Double"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-21-riku-tierras-b",
+    "nota": "Riku: de 40 a 38 tierras (Spark Double y Reclamation Sage)",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Spark Double",
+        "sale": "Temple of the False God",
+        "grupo": "Criaturas para copiar",
+        "estado": "need",
+        "porque": "Copia cualquier criatura tuya y la copia no es legendaria (sirve con Koma, Adrix y Edric). Dispara a Riku. Temple of the False God no da maná hasta 5 tierras."
+      },
+      {
+        "op": "cambio",
+        "deck": "riku",
+        "entra": "Reclamation Sage",
+        "sale": "Forest",
+        "grupo": "Criaturas para copiar",
+        "estado": "need",
+        "porque": "Al entrar destruye un artefacto o encantamiento; con la copia de Riku son dos, y con Panharmonicon cuatro. Riku tenía 40 tierras con mucho ramp: queda en 38."
+      }
+    ]
   }
 ];
