@@ -2605,5 +2605,31 @@ window.GP_CAMBIOS = [
         "porque": "Al entrar destruye un artefacto o encantamiento; con la copia de Riku son dos, y con Panharmonicon cuatro. Riku tenía 40 tierras con mucho ramp: queda en 38."
       }
     ]
+  },
+  {
+    "id": "2026-12-21-jodah-kellan-a",
+    "nota": "Jodah: se deshace Edric por Kellan Joins Up (vuelve Kellan Joins Up)",
+    "ops": [
+      {
+        "op": "quitar",
+        "deck": "jodah",
+        "carta": "Edric, Spymaster of Trest"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-21-jodah-kellan-b",
+    "nota": "Jodah: Edric por Kamahl's Druidic Vow",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "jodah",
+        "entra": "Edric, Spymaster of Trest",
+        "sale": "Kamahl's Druidic Vow",
+        "grupo": "Motor legendario",
+        "estado": "have",
+        "porque": "Robas cada vez que una criatura tuya le hace daño de combate a un rival, y a los rivales les conviene más pegarse entre ellos. Kamahl's Druidic Vow es mala para Jodah: si la revela la cascada se lanza con X = 0 y no hace nada."
+      }
+    ]
   }
 ];
