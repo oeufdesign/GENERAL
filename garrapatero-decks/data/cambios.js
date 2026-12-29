@@ -2703,5 +2703,38 @@ window.GP_CAMBIOS = [
         "porque": "Al entrar trae una criatura del cementerio de cada rival a tu lado. (~0,4 USD)"
       }
     ]
+  },
+  {
+    "id": "2026-12-29-sauron-bombas-2",
+    "nota": "Sauron: Drakuseth, Body Double y Dragonlord Silumgar",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Drakuseth, Maw of Flames",
+        "sale": "Gríma, Saruman's Footman",
+        "grupo": "Bombas para reanimar",
+        "estado": "need",
+        "porque": "Cada vez que ataca hace 4 de daño a un objetivo y 3 a otros dos. Con Anger en el cementerio lo revives y atacas ese turno. (~0,5 USD)"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Body Double",
+        "sale": "Treason of Isengard",
+        "grupo": "Bombas para reanimar",
+        "estado": "need",
+        "porque": "5 maná: entra como copia de cualquier criatura de cualquier cementerio. Otra forma de revivir, que además copia las bombas de los rivales. (~0,3 USD)"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Dragonlord Silumgar",
+        "sale": "Grishnákh, Brash Instigator",
+        "grupo": "Bombas para reanimar",
+        "estado": "need",
+        "porque": "Volador con toque mortal; al entrar le robas a un rival la mejor criatura o planeswalker mientras lo controles. (~4 USD)"
+      }
+    ]
   }
 ];
