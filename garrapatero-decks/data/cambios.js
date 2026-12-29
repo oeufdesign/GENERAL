@@ -2631,5 +2631,77 @@ window.GP_CAMBIOS = [
         "porque": "Robas cada vez que una criatura tuya le hace daño de combate a un rival, y a los rivales les conviene más pegarse entre ellos. Kamahl's Druidic Vow es mala para Jodah: si la revela la cascada se lanza con X = 0 y no hace nada."
       }
     ]
+  },
+  {
+    "id": "2026-12-29-sauron-bombas",
+    "nota": "Sauron: Archon of Cruelty, descartes con valor y bombas baratas como posibles",
+    "ops": [
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Archon of Cruelty",
+        "sale": "Scourge of the Throne",
+        "grupo": "Bombas para reanimar",
+        "estado": "need",
+        "porque": "Cada vez que entra o ataca: un rival sacrifica una criatura, descarta y pierde 3; tú robas y ganas 3. (~3 USD)"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Thrill of Possibility",
+        "sale": "Armus, Skin of Evil",
+        "grupo": "Llenar el cementerio",
+        "estado": "have",
+        "porque": "2 maná: descartas una criatura grande y robas 2. Ya la tienes."
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Unexpected Windfall",
+        "sale": "Decree of Pain",
+        "grupo": "Llenar el cementerio",
+        "estado": "need",
+        "porque": "Descartas una criatura grande, robas 2 y creas 2 tesoros: cementerio y ramp a la vez. Ya tienes Blasphemous Act y Languish como barridos. (~2 USD)"
+      },
+      {
+        "op": "cambio",
+        "deck": "sauron",
+        "entra": "Big Score",
+        "sale": "Worn Powerstone",
+        "grupo": "Llenar el cementerio",
+        "estado": "need",
+        "porque": "Igual que Unexpected Windfall y además instantáneo. Los tesoros reemplazan el maná de Worn Powerstone. (~0,5 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Burning-Rune Demon",
+        "porque": "Al entrar busca 2 cartas distintas: una a tu mano y la otra a tu cementerio (ahí va la bomba para reanimar). (~5 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Doom Whisperer",
+        "porque": "6/6 volador con arrollar por 5. Paga 2 vidas: surveil 2, o sea llena tu cementerio cuando quieras. (~4 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Archfiend of Despair",
+        "porque": "Los rivales no pueden ganar vida y al final de cada turno pierden otra vez lo que perdieron. (~4 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Junji, the Midnight Sky",
+        "porque": "Volador con amenaza; cuando muere, revive una criatura no dragón de cualquier cementerio o hace descartar 2 y perder 2. (~0,6 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "sauron",
+        "carta": "Sepulchral Primordial",
+        "porque": "Al entrar trae una criatura del cementerio de cada rival a tu lado. (~0,4 USD)"
+      }
+    ]
   }
 ];
