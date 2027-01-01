@@ -170,6 +170,7 @@
             if (!lists[o.deck]) probs.push("no pude buscar la lista del mazo " + o.deck);
             return;
           }
+          if (o.op === "spoiler") { if (!o.n || !DB.spoil[slug(o.n)]) probs.push((o.n || "?") + ": no es una carta de spoiler"); return; }
           var d = deckById(o.deck);
           if (!d) { probs.push("no existe el mazo " + o.deck); return; }
           if (o.op === "cambio") {
@@ -219,6 +220,7 @@
             if (lists[o.deck].missing.length) missing.push(nd.title + ": " + lists[o.deck].missing.join(", "));
             return;
           }
+          if (o.op === "spoiler") { var sp = DB.spoil[slug(o.n)]; if (o.coste != null) sp.c = o.coste; if (o.tipo != null) sp.tl = o.tipo; if (o.txt != null) sp.t = o.txt; return; }
           var d = deckById(o.deck);
           if (o.op === "cambio") {
             var r = info[o.entra]; regImg(r);

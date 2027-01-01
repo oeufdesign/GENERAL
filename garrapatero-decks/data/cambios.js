@@ -2736,5 +2736,120 @@ window.GP_CAMBIOS = [
         "porque": "Volador con toque mortal; al entrar le robas a un rival la mejor criatura o planeswalker mientras lo controles. (~4 USD)"
       }
     ]
+  },
+  {
+    "id": "2027-01-01-tritones-oficial",
+    "nota": "Tritones: texto oficial de las cartas nuevas (filtración completa) y 3 posibles",
+    "ops": [
+      {
+        "op": "spoiler",
+        "n": "Captain Hanno Corolean",
+        "coste": "{1}{G}{W}{U}",
+        "tipo": "Legendary Creature — Merfolk Warrior · 3/3",
+        "txt": "Los otros Tritones que controlas obtienen +1/+1. Al comienzo de tu paso final, si Captain Hanno Corolean está girado, mira las seis cartas de arriba de tu biblioteca. Puedes poner en el campo una carta de permanente Tritón de valor de maná 3 o menos. Pon el resto en el fondo en orden aleatorio."
+      },
+      {
+        "op": "spoiler",
+        "n": "Bala, Hammer of Halsia",
+        "coste": "{5}{G}{W}{U}",
+        "tipo": "Legendary Creature — Leviathan · 9/9",
+        "txt": "Cuando Bala entra, pon dos contadores +1/+1 en cada otra criatura que controlas. Cada otra criatura que no sea ficha que controlas tiene schooling (cada vez que lanzas un hechizo, puedes quitarle un contador +1/+1 para crear una ficha de Pez azul 1/1)."
+      },
+      {
+        "op": "spoiler",
+        "n": "Commander's Rally",
+        "coste": "{5}{W}{W}",
+        "tipo": "Sorcery",
+        "txt": "Cada jugador devuelve de su cementerio al campo todas las cartas de criatura que comparten un tipo de criatura con su comandante."
+      },
+      {
+        "op": "spoiler",
+        "n": "Diluvian Gyreblade",
+        "coste": "{2}{W}",
+        "tipo": "Kindred Artifact — Merfolk Equipment",
+        "txt": "Cuando entra, anéxalo a un Tritón que controles; esa criatura bucea (no puede ser bloqueada hasta que haga daño de combate atacando). Cuando la criatura equipada le hace daño de combate a un jugador, crea esa cantidad de fichas de Tritón azul 1/1. Equipar {2}."
+      },
+      {
+        "op": "spoiler",
+        "n": "Maratheon Spectacle",
+        "coste": "{6}{W} (según filtración)",
+        "tipo": "Enchantment",
+        "txt": "Convoke. Al comienzo de cada mantenimiento, crea una ficha de criatura Tritón 1/1."
+      },
+      {
+        "op": "spoiler",
+        "n": "Seasoned Swordsmer",
+        "coste": "{2}{W}",
+        "tipo": "Creature — Merfolk Warrior · 2/2",
+        "txt": "Al inicio del combate en tu turno, puedes girar un Tritón sin girar que controles; si lo haces, esta criatura bucea. Cuando le hace daño de combate a un jugador que controla más tierras que tú, puedes buscar una Plains básica y ponerla en el campo girada."
+      },
+      {
+        "op": "spoiler",
+        "n": "Reven's Strategist",
+        "coste": "{2}{U}",
+        "tipo": "Creature — Merfolk Advisor · 2/4",
+        "txt": "Al inicio del combate en tu turno, puedes girar dos Tritones sin girar que controles. Cuando lo haces, la criatura objetivo gana myriad hasta el final del turno (al atacar, crea copias atacando a cada otro oponente; se exilian al final del combate)."
+      },
+      {
+        "op": "spoiler",
+        "n": "Tideturner Lyrist",
+        "coste": "{1}{U}",
+        "tipo": "Creature — Merfolk Bard · 2/1",
+        "txt": "Destello. Cuando entra durante el paso de declarar atacantes, puedes cambiar a qué jugador o permanente ataca una criatura atacante objetivo, y puedes hacer que esa criatura bucee."
+      },
+      {
+        "op": "spoiler",
+        "n": "Sea's Tithe",
+        "coste": "{1}{U}",
+        "tipo": "Enchantment — Aura",
+        "txt": "Destello. Encantar un permanente de un oponente con valor de maná 4 o menos. El permanente encantado es una tierra Isla incolora sin otros tipos ni habilidades."
+      },
+      {
+        "op": "spoiler",
+        "n": "Pelagic Standard",
+        "coste": "{1}{G}",
+        "tipo": "Kindred Artifact — Merfolk",
+        "txt": "{T}: agrega un maná de cualquier color; gástalo solo en hechizos de Tritón. Cuando entra una criatura Tritón tuya, pon un contador +1/+1 en un comandante objetivo que controles."
+      },
+      {
+        "op": "spoiler",
+        "n": "Wildwater Druid",
+        "coste": "{2}{G}",
+        "tipo": "Creature — Merfolk Druid · 3/3",
+        "txt": "Cuando entra, por cada jugador, elige hasta un artefacto o encantamiento que no sea criatura que controle. Esos permanentes se ponen boca abajo: son tierras Isla sin otros tipos ni habilidades."
+      },
+      {
+        "op": "spoiler",
+        "n": "Synchronized Swim",
+        "coste": "{5}{G}{U}",
+        "tipo": "Sorcery",
+        "txt": "Convoke. Roba una carta por cada criatura que controlas."
+      },
+      {
+        "op": "spoiler",
+        "n": "Turbulent Fields",
+        "coste": "",
+        "tipo": "Land — Forest Plains",
+        "txt": "{T}: agrega {G} o {W}. Entra girada a menos que tus oponentes controlen ocho o más tierras."
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Springleaf Drum",
+        "porque": "Gira a Hanno (o a cualquier tritón) para dar maná: así Hanno está girado en tu paso final y busca un tritón gratis. (~0,5 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Adept Watershaper",
+        "porque": "Tritón 3/4: tus otras criaturas giradas son indestructibles. Protege contra barridos en un mazo que gira todo. (~1 USD)"
+      },
+      {
+        "op": "posible",
+        "deck": "tritones",
+        "carta": "Kopala, Warden of Waves",
+        "porque": "Los hechizos y habilidades de rivales que apunten a tus tritones cuestan {2} más."
+      }
+    ]
   }
 ];
